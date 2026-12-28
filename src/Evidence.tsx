@@ -7,7 +7,7 @@ import "./evidence.css";
 
 type Index = ReturnType<typeof evidenceIndex>;
 
-function ReferenceDetails({ group, index }: { group: Reference; index: Index }) {
+export function ReferenceDetails({ group, index }: { group: Reference; index: Index }) {
   const { source, origins } = group;
   return (
     <details className="reference">

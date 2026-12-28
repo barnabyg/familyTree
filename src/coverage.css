@@ -1,0 +1,35 @@
+.coverage {
+  margin-top: 18px;
+  border: 1px solid #c5cec2;
+  border-radius: 10px;
+  padding: 12px 16px;
+}
+.coverage summary {
+  cursor: pointer;
+}
+.coverage > summary {
+  font-weight: 600;
+}
+.generation {
+  border-top: 1px solid #dae0d5;
+  margin-top: 12px;
+  padding-top: 12px;
+}
+.generation summary span {
+  display: block;
+  font-size: 14px;
+}
+.claim {
+  padding: 12px;
+  background: #f7f6ef;
+  border-radius: 8px;
+  margin: 8px 0;
+}
+.claim button {
+  padding: 6px 10px;
+  margin-top: 6px;
+  font-size: 14px;
+}
+.coverage h4 {
+  margin-bottom: 4px;
+}

@@ -1,3 +1,4 @@
+import { Coverage } from "./Coverage.tsx";
 import { ancestryFrom } from "./reachability.ts";
 import { Impact } from "./Impact.tsx";
 import { parentLinks, type ParentLink } from "./ancestry.ts";
@@ -87,11 +88,21 @@ export function People({ project }: { project: Project }) {
           />
           {view && (
             <Impact
-              key={view.start}
+              key={`impact-${view.start}`}
               view={view}
               people={byId}
               active={active}
               parents={links.get(active.id) ?? []}
+            />
+          )}
+          {view && (
+            <Coverage
+              key={`coverage-${view.start}`}
+              view={view}
+              records={project.records}
+              links={links}
+              reports={reports}
+              navigate={navigate}
             />
           )}
           <Evidence

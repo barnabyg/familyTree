@@ -85,7 +85,12 @@ function claims(person: Person, tag: string) {
 }
 type Claim = ReturnType<typeof claims>[number];
 export type Finding = { title: string; reason: string; left: string; right: string };
-export type Report = { person: Person; findings: Finding[]; unknown: string[] };
+export type Report = {
+  person: Person;
+  birthConflict: boolean;
+  findings: Finding[];
+  unknown: string[];
+};
 
 export function audit(people: Person[], links: Map<string, ParentLink[]>) {
   const births = new Map(people.map((p) => [p.id, claims(p, "BIRT")]));
@@ -110,6 +115,7 @@ export function audit(people: Person[], links: Map<string, ParentLink[]>) {
       }
     }
     disagreements(born, "birth");
+    const birthConflict = findings.size > 0;
     disagreements(died, "death");
     for (const birth of born) {
       if (!birth.bounds) continue;
@@ -149,6 +155,7 @@ export function audit(people: Person[], links: Map<string, ParentLink[]>) {
     }
     return {
       person,
+      birthConflict,
       findings: [...findings.values()],
       unknown: [...born, ...died].filter((c) => !c.bounds).map((c) => c.label),
     };
