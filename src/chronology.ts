@@ -1,8 +1,8 @@
+import { calendarText, abbreviations as months } from "./calendar.ts";
 import type { ParentLink } from "./ancestry.ts";
 import { values, text, type Person } from "./directory.ts";
 
 type Interval = { first: number; last: number };
-const months = "JAN FEB MAR APR MAY JUN JUL AUG SEP OCT NOV DEC".split(" ");
 const day = 86400000;
 
 // UTC midnight keeps comparisons of whole calendar days independent of local DST.
@@ -23,7 +23,7 @@ function precise(input: string): Interval | undefined {
 }
 
 function interval(input: string): Interval | undefined {
-  const raw = input.toUpperCase().trim().replace(/\s+/g, " ");
+  const raw = calendarText(input);
   const range = /^BET (.+) AND (.+)$/.exec(raw) ?? /^FROM (.+) TO (.+)$/.exec(raw);
   if (range) {
     const start = precise(range[1]),

@@ -138,3 +138,42 @@ test("separate impossible order from age prompts on explicit biological links", 
   await expect(findings).toContainText("under 12");
   await expect(findings).not.toContainText("Older");
 });
+
+test("compare long month names and clear numeric dates without guessing ambiguous dates", async ({
+  page,
+  archive,
+}) => {
+  await archive.restart();
+  await upload(
+    page,
+    `${header}
+0 @X@ INDI
+1 NAME Example
+1 BIRT
+2 DATE Abt. 1840
+1 BIRT
+2 DATE 23 September 1839
+1 BIRT
+2 DATE 23/09/1839
+1 BIRT
+2 DATE September 23 1839
+1 BIRT
+2 DATE 1839-09-23
+1 BIRT
+2 DATE c1840
+1 BIRT
+2 DATE 03/04/1900
+1 DEAT
+2 DATE Aft. 1900
+1 DEAT
+2 DATE October 1900
+0 TRLR`,
+  );
+  const report = page.getByRole("region", { name: "Date findings" });
+  await expect(report).toContainText("03/04/1900");
+  await expect(report).not.toContainText("1839");
+  await expect(report).not.toContainText("1840");
+  await expect(report).toContainText("Incompatible death dates");
+  await expect(report).toContainText("October 1900");
+  await expect(report).toContainText("Aft. 1900");
+});

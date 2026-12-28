@@ -1,3 +1,4 @@
+import { calendarText, abbreviations as months } from "./calendar.ts";
 import type { Entry } from "./gedcom.ts";
 
 export function text(entry: Entry): string {
@@ -74,10 +75,9 @@ const events: Record<string, string> = {
   MARS: "Marriage settlement",
   _MILT: "Military service",
 };
-const months = "JAN FEB MAR APR MAY JUN JUL AUG SEP OCT NOV DEC".split(" ");
 // Sort on the first written year, retaining GEDCOM qualifiers and ranges for display.
 function dateOrder(date: string) {
-  const parts = /(?:\b(\d{1,2}) +)?(?:\b([A-Z]{3}) +)?\b(\d{3,4})\b/.exec(date.toUpperCase());
+  const parts = /(?:\b(\d{1,2}) +)?(?:\b([A-Z]{3}) +)?\b(\d{3,4})\b/.exec(calendarText(date));
   if (!parts) return Number.POSITIVE_INFINITY;
   return Number(parts[3]) * 10000 + (months.indexOf(parts[2]) + 1) * 100 + Number(parts[1] ?? 0);
 }
