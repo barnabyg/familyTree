@@ -26,7 +26,7 @@ function App() {
     try {
       set(await request(path, file));
     } catch (e) {
-      fail(String(e));
+      fail(e instanceof Error ? e.message : "Import failed.");
     } finally {
       wait(false);
     }

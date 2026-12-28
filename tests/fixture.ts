@@ -10,7 +10,7 @@ export async function upload(page: Page, content: string | Buffer, name = "Tree.
     .getByLabel("Import GEDCOM")
     .setInputFiles({ name, mimeType: "application/octet-stream", buffer: Buffer.from(content) });
 }
-export const test = base.extend<{ archive: { restart: () => Promise<void> } }>({
+export const test = base.extend<{ archive: { restart: (demo?: boolean) => Promise<void> } }>({
   archive: async ({ page }, use) => {
     const home = mkdtempSync(join(tmpdir(), "hearth-"));
     const external: string[] = [];
@@ -28,9 +28,9 @@ export const test = base.extend<{ archive: { restart: () => Promise<void> } }>({
         await exited;
       }
     }
-    async function restart() {
+    async function restart(demo = false) {
       await stop();
-      child = fork("src/server.ts", [], {
+      child = fork("src/server.ts", demo ? ["--demo"] : [], {
         env: { ...process.env, TREE_HOME: home, PORT: "0" },
         execArgv: ["--disable-warning=ExperimentalWarning"],
       });
