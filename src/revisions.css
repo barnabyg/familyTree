@@ -1,0 +1,237 @@
+.lead-search {
+  margin: 18px 0;
+  padding: 16px;
+  border-radius: 12px;
+  background: #f7f6ef;
+}
+.lead-search h3 {
+  margin-top: 0;
+}
+.lead-results {
+  max-height: 55vh;
+  overflow: auto;
+}
+.lead-results details {
+  padding: 12px;
+  background: white;
+  border-radius: 8px;
+}
+.lead-results :where(details) > div {
+  border-top: 1px solid #dae0d5;
+  padding: 12px 0;
+}
+.lead-results a {
+  color: #246450;
+}
+.lead-results button {
+  font-size: 14px;
+  padding: 6px 10px;
+}
+.date-proposal {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr);
+  align-items: start;
+  gap: 8px;
+}
+.date-proposal input {
+  width: 19px;
+  height: 19px;
+  margin-top: 26px;
+  accent-color: #246450;
+}
+.date-choices {
+  border-block: 1px solid #dae0d5;
+  margin: 20px 0;
+  padding-bottom: 20px;
+}
+.date-choices details {
+  margin-top: 12px;
+}
+.date-choice {
+  padding: 12px 16px;
+  border-radius: 8px;
+  background: #f7f6ef;
+}
+.date-choice > div {
+  border-top: 1px solid #dae0d5;
+  margin-top: 10px;
+  padding-top: 10px;
+}
+.date-choice small {
+  color: #53695f;
+}
+.safe-rules {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 260px), 1fr));
+  gap: 12px;
+}
+.safe-rules section {
+  background: #f7f6ef;
+  border-radius: 10px;
+  padding: 14px;
+  min-width: 0;
+}
+.safe-rules section > div {
+  margin-top: 10px;
+  border-top: 1px solid #dae0d5;
+  padding-top: 8px;
+}
+.safe-rules small {
+  color: #53695f;
+}
+.safe-rules del {
+  white-space: pre-wrap;
+  color: #853a27;
+}
+.safe-rules ins {
+  text-decoration: none;
+  font-weight: 600;
+  color: #246450;
+}
+.apply-safe {
+  color: white;
+  background: #246450;
+  font-weight: 600;
+}
+.apply-safe:disabled {
+  opacity: 0.55;
+  cursor: wait;
+}
+.individual-fixes {
+  margin-top: 18px;
+}
+.individual-fixes summary {
+  margin-bottom: 12px;
+}
+.safe-passed {
+  display: block;
+  padding: 10px;
+  background: #edf6ee;
+  margin-top: 8px;
+}
+.find-fix select {
+  display: inline-block;
+  margin: 0 10px 8px;
+}
+.find-fix {
+  grid-column: 1 / -1;
+  padding: 16px 18px;
+  background: white;
+  border: 1px solid #dae0d5;
+  border-radius: 12px;
+}
+.find-fix summary {
+  cursor: pointer;
+  font-weight: 600;
+  color: #246450;
+}
+.find-fix h3 {
+  font-size: 24px;
+  margin-bottom: 8px;
+}
+.repair-list {
+  display: grid;
+  gap: 8px;
+  max-height: 45vh;
+  overflow: auto;
+  margin: 12px 0;
+}
+.repair-list label {
+  display: flex;
+  align-items: start;
+  gap: 12px;
+  background: #f7f6ef;
+  padding: 12px;
+  cursor: pointer;
+}
+.repair-list input {
+  width: 18px;
+  height: 18px;
+  flex: none;
+  accent-color: #246450;
+}
+.repair-list button {
+  text-align: left;
+}
+.repair-list del {
+  color: #853a27;
+  white-space: pre-wrap;
+}
+.repair-list ins {
+  color: #246450;
+  font-weight: 600;
+  text-decoration: none;
+}
+.repair-list + button:enabled {
+  background: #246450;
+  color: white;
+}
+.revisions {
+  margin: 16px 0;
+  padding: 14px 18px;
+  background: #fff;
+  border: 1px solid #dae0d5;
+  border-radius: 12px;
+}
+.revisions summary {
+  cursor: pointer;
+  font-weight: 600;
+  color: #246450;
+}
+.revisions label {
+  display: block;
+  font-size: 14px;
+  font-weight: 600;
+  margin: 12px 0;
+}
+.revisions input,
+.revisions select {
+  display: block;
+  width: 100%;
+  margin-top: 4px;
+  font-weight: 400;
+}
+.revisions button:disabled {
+  opacity: 0.55;
+  cursor: default;
+}
+.revisions button:enabled {
+  background: #246450;
+  color: white;
+}
+.revision-row,
+.revision-comparison {
+  display: flex;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  align-items: start;
+  gap: 10px;
+}
+.revision-comparison {
+  justify-content: start;
+}
+.revision-row {
+  border-top: 1px solid #dae0d5;
+  padding: 14px 0 4px;
+  margin-top: 14px;
+}
+.revision-row a {
+  color: #246450;
+}
+.revisions small {
+  color: #53695f;
+}
+.changes {
+  margin: 12px 0;
+  padding: 12px;
+  background: #f7f6ef;
+  border-radius: 8px;
+}
+.changes del {
+  color: #853a27;
+}
+.changes ins {
+  color: #246450;
+  font-weight: 600;
+  text-decoration: none;
+}

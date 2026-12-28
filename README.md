@@ -76,9 +76,87 @@ Use the fresh demo command under **Follow a question back to its sources**. Sele
 
 Conclusions describe your judgement of the claim. For alternative dates, specify the date in your reasons. The local library keeps dated revisions separately from calculated findings. Neither the original GEDCOM nor its download includes reviews.
 
+## GEDCOM revision history
+
+Version 0 is the exact original import, including for existing libraries. Hearth opens the latest version and uses it for timelines, searches and audits. Select a person and expand **Edit birth or death details** to correct one existing single-line date or place without nested fields. Check the line number and preview, give a reason and save. Values are limited to 240 UTF-8 bytes. Hearth records your wording without checking its historical accuracy. If another tab has saved a revision, reload before editing again.
+
+Open **Revision history** above the directory. Compare any two versions, inspect individual changes or download any version as a standalone GEDCOM. Select an earlier version under **Compare from** to restore it. Review the proposed changes and give a reason. The restore creates a new version and keeps all later work. Journal entries and conclusions stay attached to their questions across versions. A question that disappears from the audit becomes accessible again if it recurs.
+
+To try this in an isolated library, run from the repository root in a fresh PowerShell 7 terminal with Node.js 24.13 or later in the 24 series:
+
+```powershell
+$env:TREE_HOME = Join-Path ([IO.Path]::GetTempPath()) ([guid]::NewGuid().ToString()); npm.cmd ci && npm.cmd run demo
+```
+
+At http://127.0.0.1:4317 choose Arthur Vale. Change his 1839 birth to 1837 and enter a test reason. The conflict disappears. Compare versions 0 and 1, then restore version 0. The conflict returns in version 2 and version 1 remains downloadable.
+
+## Find and fix
+
+Hearth scans the current tree locally whenever you open it or save a revision. Expand **Find and fix** above the research queue. Review the counts and up to three examples per rule. **Fix all safe issues** applies all three rules, including any repeats revealed by formatting, until no safe fixes remain.
+
+Before saving, Hearth reopens the proposed GEDCOM in memory. It checks the people, family links, evidence, date ranges and qualifiers against the previous version. If a check fails, nothing is saved. A successful run adds one revision with the full change list. Open **Revision history** to compare, download or restore the previous version.
+
+For finer control, expand **Choose individual fixes instead**. This lists the first pass with everything selected. Choose **Clear selection** before filtering if you want to apply only one category. Selections carry across filters. **Apply selected fixes** saves the chosen changes in one revision.
+
+For single-line birth and death fields, Hearth standardises familiar date formats with the same interpreted date range and trims excess spaces in places. It can omit a repeated name, birth or death within one person only when the entire entry matches, including ordered subfields, citations and notes. The first copy stays. Line numbers refer to the original file.
+
+Under **Needs review**, select a finding to inspect the person. Hearth leaves conflicting facts, ambiguous dates, possible duplicate people and relationship decisions to you. A formatting change does not settle a conflict or establish historical accuracy.
+
+To try it, use the isolated demo command above. Edit Arthur’s first birth date to `March 14, 1837` and save with a test reason. Check that Find and fix previews `14 MAR 1837`. Choose **Fix all safe issues**. Expect **Integrity checks passed**, a single new revision and the 1839 alternative still present. Restore the previous revision and the suggestion returns.
+
+## Resolve conflicting dates
+
+In **Find and fix**, expand a proposed birth or death under **Conflicting birth and death dates** to compare each event’s recorded date, citations and source locators. Untick any choices you want to leave open. **Resolve supported dates** saves the selected preferences in one reversible revision. This is a separate decision from **Fix all safe issues**.
+
+Hearth ranks citations attached directly to each event. The highest rank is a resolved, non-tree source with recorded citation quality `QUAY 3`. Next come titles indicating registers, certificates, registrations or records for the relevant event. A matching index needs an exact day and a separately titled supporting record such as a census. FreeBMD and England and Wales indexes cannot win on that basis because registration periods may differ from event dates. Family trees and low-quality citations cannot win. Repeated pages do not add votes. Sources with the same title on competing dates are excluded from the ranking.
+
+These are provisional preferences inferred from the export. Hearth cannot verify what an original document says or whether two collections are independent. Ties, weak support, ambiguous dates, missing source links, related chronology warnings and questions with journal entries or reviews stay for human judgement. Refresh after saving research to update the preview. Hearth checks for saved work again before applying choices.
+
+The directory, chronology, coverage, duplicate search and research plans use the preferred event. Both dates and their evidence remain accessible on the timeline and under Evidence. GEDCOM exports add the custom line `2 _HEARTH_PREF Y` to the preferred event. Hearth recognises this on reimport. Other programs may ignore it and show all dates. **Revision history** gives the source rationale at the time of the choice. Restore the earlier version to undo the batch.
+
+To try the feature in an isolated demo, run this command from the repository root in PowerShell 7 with Node.js 24.13 or later in the 24 series.
+
+```powershell
+$env:TREE_HOME = Join-Path ([IO.Path]::GetTempPath()) ([guid]::NewGuid().ToString()); npm.cmd ci && npm.cmd run demo
+```
+
+At http://127.0.0.1:4317 the synthetic demo has a census against a family tree, which stays unresolved. Download the original GEDCOM and make a test copy. In the copy change the source title `Synthetic census` to `Synthetic birth register` and import it. In **Find and fix**, check that Arthur’s 1837 birth is preferred over 1839. Apply the preference, inspect **Revision history**, then restore version 0. Both dates should return.
+
+## Source Trust Register and supporting documents
+
+Open **Source Trust Register** below Revision history. Each project has its own ratings. Review the site, record collection, default and limitations. Change the rating or **Automatic use**, then **Save source settings**. Under **Individual imported sources** you can override an individual GEDCOM source by ID. **Reset** clears that override when saved. Inspect the effective rating by expanding a citation in Evidence.
+
+Hearth infers collections from titles. Very high, High and Unrated retain the event-specific evidence rules. Moderate caps a citation at corroboration. Lead only, Excluded or turning off Automatic use prevents a citation contributing to a new automatic preference. Excluding a provider also skips its online lookup. A high rating cannot make a registration quarter into a day of birth. Preferences keep the settings used when they were made. Changing a rating does not rewrite history.
+
+After applying automatic fixes or resolving supported dates, open **Revision history → Supporting documents** on that revision. Select the exact change, enter a citation and attach a JPEG, PNG or PDF up to 12 MiB. Multiple records can support the same change. Images have previews. Download the original file from the revision or the corresponding event in Evidence. A rollback keeps the document on the historical change. Attaching a file does not interpret the image or change the preferred date. Files stay in the local unencrypted library and its backups, outside standalone GEDCOM exports. Keep your original files separately. Only attach documents you trust.
+
+## Search for additional evidence
+
+Open **Find and fix** and scroll to **Find additional evidence**. Hearth scans unresolved birth and death conflicts locally. It highlights dates later than baptisms or burials and looks for relevant citations attached elsewhere on the same person. Inspect the original record before relying on these clues.
+
+**Search free archives** starts a network search. For people with a usable recorded name and dated death, Hearth sends given name, birth surname and an approximate year window to [WikiTree](https://github.com/wikitree/wikitree-api/blob/main/searchPerson.md). It checks up to 50 public results for matching names and an overlapping date for the other life event. For up to three candidate profiles it checks references for FamilySearch and probate links. For death conflicts with a UK place, it also searches [The Gazette](https://www.thegazette.co.uk/) using the recorded name and publication years through two years after the latest proposed death. It checks the first results page for name and estate terms. No account is needed for these searches. Viewing a linked record may require registration or payment.
+
+For England and Wales death conflicts with a matching place in the timeline, Hearth also uses the [government probate service](https://probatesearch.service.gov.uk/) in a headless browser. It checks the ordinary calendar for each proposed death year and the following year from 1858, up to ten digital rows and a preview of the first historic page per year. This omits the separate military search. The service may change or be unavailable. Pages can contain unrelated namesakes. Confirm the place, family and death date. **Download calendar page** saves a PNG that you can attach to a revision. Saving a journal lead retains the reference only. Hearth never orders a will. The browser uses Playwright Chromium or installed Microsoft Edge. To install Chromium if needed, use the command under Verification.
+
+[FreeBMD](https://www.freebmd.org.uk/terms.html), [FreeREG](https://www.freereg.org.uk/terms-and-conditions) and [FreeCEN](https://www.freecen.org.uk/terms-and-conditions) require manual searches. Hearth never submits their forms. Under **Search saved results**, follow the links and load permitted UTF-8 text, TSV or CSV files up to 2 MiB. Hearth matches first name, surname and a year within one year of the proposed dates on the same line, up to 12 leads per conflict. Use birth years in census extracts. The matcher does not infer dates from ages. Save leads before leaving this panel.
+
+The providers receive the search terms and your IP address. The GEDCOM, journal and family links stay local. Leave the panel open. **Stop search** cancels remaining requests. Errors are shown separately from empty results. The search has limited coverage and a match may be a namesake. **Save lead to journal** logs a possible match against the question. Unsaved online results disappear on leaving the panel. No date is edited or selected by this search.
+
+For a manual check, use the isolated demo launch command under **Resolve conflicting dates**. Import a GEDCOM with a death conflict. Compare the proposed dates under **Find additional evidence**. Start an online search if you want to share the listed details. Watch the progress count, save a lead, then reopen the corresponding question in the research queue. Expect a possible match in its journal and unchanged dates.
+
+### Try a document and a search
+
+From the project root in PowerShell 7 with Node 24.13 or later in the 24 series, run the following in a new terminal.
+
+```powershell
+$env:TREE_HOME = Join-Path ([IO.Path]::GetTempPath()) ([guid]::NewGuid().ToString()); npm.cmd ci && npm.cmd run demo
+```
+
+At http://127.0.0.1:4317 change Arthur’s first birth to `March 14, 1837`, save, then use **Fix all safe issues**. Attach a test image to the formatting change and download a backup. Restore that backup and check the image and citation in revision history. For an England or Wales death conflict, **Search free archives** checks the proposed death years and the following years. Compare family members and locations on each returned page before attaching it.
+
 ## Back up and restore a project
 
-Choose **Download backup** for the selected project. Keep a copy somewhere separate from the computer. The **unencrypted** `.hearth` file contains the original GEDCOM, searches, evidence, conclusions and dated state changes. Referenced media files and unsaved edits are excluded. **Download original GEDCOM** still returns only the original export.
+Choose **Download backup** for the selected project. Keep a copy somewhere separate from the computer. The **unencrypted** `.hearth` file contains the original GEDCOM, revision history, searches, evidence, conclusions and dated state changes. Referenced media files and unsaved edits are excluded. **Download original GEDCOM** still returns only the original export.
 
 On another installation choose **Restore backup**, even in an empty library. Hearth checks the file and opens a new copy with its own project number. Restoring twice produces independent copies. Each file represents one point in time.
 
@@ -95,6 +173,16 @@ $env:TREE_HOME = Join-Path ([IO.Path]::GetTempPath()) ([guid]::NewGuid().ToStrin
 3. With the second project selected, stop with Ctrl+C. Run `npm.cmd start` in the same terminal, refresh and confirm the second project is selected and the question is open.
 
 ### Format and limits
+
+Version 6 adds project trust settings, rating overrides at the time of a date decision and supporting documents with version, original line, filename, citation, timestamp and base64 content. This format is used for new date decisions, custom settings or attached records. Versions 1–5 remain readable. Older Hearth installations cannot read version 6. Files count toward the 128 MiB total backup limit.
+
+Version 5 backups include evidence-ranked date revisions. The `dates` marker identifies the batch and each `preference` change refers to an original event line. Hearth rechecks the ranking and export when restoring. Versions 1–4 remain readable. Older apps cannot restore version 5.
+
+Backups containing **Fix all safe issues** use version 4. The `safe` marker identifies batches that Hearth recomputes and integrity-checks during recovery. Older apps cannot read version 4. Hearth can still restore versions 1–3.
+
+Backups with individually selected repair batches and no safe runs use version 3. This adds an `automatic` marker for repair batches and a `block` marker for whole entries omitted or restored. Hearth verifies the changes against the earlier tree during recovery.
+
+Projects with revisions use backup version 2. This extends version 1 with an oldest-first `project.history` array. Each entry stores the timestamp, reason, restored version number (null for manual edits) and changes with one-based original line numbers and before/after values. Older apps cannot read version 2. Projects without revisions still use version 1.
 
 Version 1 is UTF-8 JSON with `format` set to `Hearth`, numeric `version`, `project` and `sha256`. The project stores its name, original bytes in base64 and oldest-first journal and review arrays keyed by research question. The checksum covers the UTF-8 bytes of `JSON.stringify(project)` in file key order. It detects accidental changes and cannot authenticate the sender. Only restore files you trust.
 

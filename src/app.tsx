@@ -1,10 +1,13 @@
+import { TrustRegister } from "./TrustRegister.tsx";
 import { createRoot } from "react-dom/client";
-import { useState, useEffect } from "react";
+import { useState, useEffect, useMemo } from "react";
 import { counts, type Library } from "./gedcom.ts";
 import { Diagnostics } from "./Diagnostics.tsx";
 import { People } from "./People.tsx";
+import { Revisions, type RevisionControls } from "./Revisions.tsx";
+import { editable } from "./history.ts";
 import "./app.css";
-async function request(path: string, body?: File): Promise<Library> {
+async function request(path: string, body?: File | string): Promise<Library> {
   const response = await fetch(path, { method: path === "/library" ? "GET" : "POST", body });
   const data = await response.json();
   if (!response.ok) throw new Error(data.error);
@@ -21,20 +24,35 @@ function App() {
       .catch((e) => fail(e.message))
       .finally(() => wait(false));
   }, []);
-  async function change(path: string, file?: File) {
+  async function change(path: string, file?: File | string) {
     setRestored(false);
     wait(true);
     fail("");
     try {
       set(await request(path, file));
       setRestored(path === "/restore");
+      return true;
     } catch (e) {
       fail(e instanceof Error ? e.message : "Import failed.");
+      return false;
     } finally {
       wait(false);
     }
   }
   const { current, duplicate, projects } = library;
+  const controls: RevisionControls = {
+    trust: current?.trust ?? {},
+    documents: current?.documents ?? [],
+    change,
+    fields: useMemo(() => editable(current?.records ?? []), [current]),
+    busy,
+    save: (edit) =>
+      current &&
+      change(
+        `/revise?id=${current.id}`,
+        JSON.stringify({ ...edit, trust: current.trust, base: current.history.length }),
+      ),
+  };
   async function download(id: number) {
     wait(true);
     fail("");
@@ -114,8 +132,9 @@ function App() {
           </div>
         </div>
         <p className="backup-note">
-          Backups include the original GEDCOM, journal and review history. Keep this unencrypted
-          file safe. Restoring creates a separate project.
+          Backups include the original GEDCOM, revisions, trust settings, attached documents,
+          journal and review history. Keep this unencrypted file safe. Restoring creates a separate
+          project.
         </p>
         {restored && current && (
           <p role="status">
@@ -143,7 +162,14 @@ function App() {
               ))}
             </dl>
             <Diagnostics project={current} />
-            <People project={current} />
+            <Revisions
+              key={current.history.length}
+              history={current.history}
+              id={current.id}
+              controls={controls}
+            />
+            <TrustRegister project={current} controls={controls} />
+            <People project={current} controls={controls} version={current.history.length} />
           </article>
         ) : (
           !busy && (
