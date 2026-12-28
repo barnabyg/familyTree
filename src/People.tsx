@@ -4,6 +4,8 @@ import { useMemo, useState } from "react";
 import type { Project } from "./gedcom.ts";
 import { directory, normalise } from "./directory.ts";
 import "./people.css";
+import { audit } from "./chronology.ts";
+import { Chronology, DateFindings } from "./Chronology.tsx";
 
 export function People({ project }: { project: Project }) {
   const people = useMemo(() => directory(project.records), [project]);
@@ -11,6 +13,7 @@ export function People({ project }: { project: Project }) {
   const [selected, setSelected] = useState(people[0]?.id);
   const byId = useMemo(() => new Map(people.map((p) => [p.id, p])), [people]);
   const links = useMemo(() => parentLinks(project.records), [project]);
+  const reports = useMemo(() => audit(people, links), [people, links]);
   const [path, setPath] = useState<ParentLink[]>([]);
   function navigate(id: string, next: ParentLink[] = []) {
     setQuery("");
@@ -20,6 +23,7 @@ export function People({ project }: { project: Project }) {
   const terms = normalise(query).split(/\s+/);
   const matches = people.filter((person) => terms.every((word) => person.query.includes(word)));
   const active = matches.find((person) => person.id === selected) ?? matches[0];
+  const report = reports.find((r) => r.person === active);
   if (!people.length) return <p>No individuals in this project.</p>;
   return (
     <section className="people" aria-label="People">
@@ -57,6 +61,7 @@ export function People({ project }: { project: Project }) {
             </button>
           ))}
         </div>
+        <Chronology reports={reports} open={navigate} />
       </div>
       {active ? (
         <section key={active.id} className="profile" aria-label="Person details">
@@ -67,6 +72,7 @@ export function People({ project }: { project: Project }) {
           )}
           {active.relatives.length > 0 && <p>{active.relatives.join(" · ")}</p>}
           {active.notes.length > 0 && <p className="person-note">{active.notes.join("\n")}</p>}
+          {report && <DateFindings report={report} />}{" "}
           <Ancestry
             people={byId}
             active={active}
