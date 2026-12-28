@@ -16,7 +16,6 @@ export type Question = {
   title: string;
   issues: string[];
   facts: string[];
-  state: "Open" | "Deferred" | "Resolved";
 };
 
 type Graph = Map<string, ParentLink[]>;
@@ -87,7 +86,6 @@ export function questions(project: Project, reports: Report[], links: Graph) {
         title,
         issues,
         facts,
-        state: "Open",
       });
     }
     examine("birth", `When and where was ${name} born?`, births[0]);
@@ -104,7 +102,6 @@ export function questions(project: Project, reports: Report[], links: Graph) {
       id: pair.id,
       person: pair.left,
       other: pair.right,
-      state: "Open",
       title: `Are these two records for ${pair.names[0]} the same person?`,
       issues: ["Possible duplicate"],
       facts: [

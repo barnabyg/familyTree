@@ -53,7 +53,7 @@ Each person counts once at the nearest generation. Each recorded link counts at 
 
 Use the fresh demo command above. Select Clara Vale born in 1865 and open **Research queue**. The incompatible birth dates for Arthur come first. Switch to **Impact first** and open **Was Arthur Vale a parent of Clara Vale?** The missing direct citation deserves attention because three people depend on this link — Arthur, Edith (@I4@) and Walter. Choose **Back to questions** and filter by the Arthur branch to see the possible duplicate Edith records.
 
-A pair belongs to the selected ancestry if either record is reachable. Select **Whole project** to include unrelated claims too. Opening the queue recalculates findings from the unchanged import. Questions begin open. Review decisions are planned separately.
+A pair belongs to the selected ancestry if either record is reachable. Select **Whole project** to include unrelated claims too. Opening the queue recalculates findings from the unchanged import. Questions begin open and unassessed. The default queue shows open questions. Use **Review state** to find deferred or resolved work.
 
 ## Plan a search and keep a journal
 
@@ -62,6 +62,17 @@ Use the same demo command and open the question about Arthur being a parent of C
 Under **Research journal**, choose **Log a search**. Enter a collection and the terms checked, select **No matches** and save. Under **Add evidence**, record a source reference and explain why it supports or contradicts the claim. For conflicting dates, say which date you mean. The journal keeps both sides. Close and reopen the question. The search plan resets, but saved searches and evidence remain attached to this claim. To test a restart, stop with Ctrl+C and run `npm.cmd run demo` again in the same terminal so the library stays the same.
 
 The journal is stored locally in the same unencrypted SQLite library. Downloading the original GEDCOM does not include journal entries.
+
+## Review a conclusion
+
+Use the fresh demo command under **Follow a question back to its sources**. Select Clara Vale born in 1865. Open **Research queue**, choose **Impact first** and open the question about Arthur being a parent of Clara.
+
+1. Under **Research journal**, add a fictional baptism register entry naming a different father. Choose **Contradicts** and save the evidence.
+2. Under **Your review**, select **Rejected**, explain your reasons and choose **Save conclusion**. The question stays open until you choose **Resolve question**. You can also defer a question while leaving the claim unassessed.
+3. Stop with Ctrl+C and run `npm.cmd run demo` again in the same terminal. Refresh the page, select Clara again and open the queue. Filter by **Resolved**. The saved assessment and evidence should still be there. The imported link still has an impact of three.
+4. Choose **Reopen question**, change the assessment to **Disputed** and explain why the register may refer to another Clara. Save again. **Review history** shows both conclusions and the intervening state changes, newest first.
+
+Conclusions describe your judgement of the claim. For alternative dates, specify the date in your reasons. The local library keeps dated revisions separately from calculated findings. Neither the original GEDCOM nor its download includes reviews.
 
 ## Verification
 

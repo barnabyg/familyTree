@@ -1,5 +1,7 @@
 import { SearchPlan } from "./SearchPlan.tsx";
-import { useMemo, useState, useRef } from "react";
+import { byQuestion, latest, loadReviews, ReviewPanel } from "./ReviewPanel.tsx";
+import { states, type Review } from "./reviews.ts";
+import { useEffect, useMemo, useState, useRef } from "react";
 import type { ParentLink } from "./ancestry.ts";
 import type { Report } from "./chronology.ts";
 import type { Person } from "./directory.ts";
@@ -50,6 +52,14 @@ function Browser({
   navigate,
   close,
 }: Props & { close: () => void }) {
+  const [reviews, setReviews] = useState<Review[]>();
+  const [loadFailed, setLoadFailed] = useState(false);
+  useEffect(() => {
+    loadReviews(project.id)
+      .then(setReviews)
+      .catch(() => setLoadFailed(true));
+  }, [project.id]);
+  const histories = useMemo(() => byQuestion(reviews ?? []), [reviews]);
   const [branch, setBranch] = useState("Selected ancestry");
   const [issue, setIssue] = useState("All issues");
   const [state, setState] = useState("Open");
@@ -73,8 +83,9 @@ function Browser({
     if (root && via?.reached.has(id) && !view.cyclic) return [root, ...via.pathTo(id)];
     return view.pathTo(id);
   }
-  const filtered = ranked.filter(({ q, inside }) => {
-    if (state !== "All states" && state !== q.state) return false;
+  const rows = ranked.map((row) => ({ ...row, review: latest(histories.get(row.q.id)) }));
+  const filtered = rows.filter(({ q, inside, review }) => {
+    if (state !== "All states" && state !== review.state) return false;
     if (issue !== "All issues" && !q.issues.includes(issue)) return false;
     if (via)
       return (
@@ -83,8 +94,9 @@ function Browser({
       );
     return branch === "Whole project" || inside === (branch === "Selected ancestry");
   });
-  const current = ranked.find((r) => r.q.id === selected);
+  const current = rows.find((r) => r.q.id === selected);
   const q = current?.q;
+  const history = q ? (histories.get(q.id) ?? []) : [];
   function impact(lost?: string[]) {
     return lost ? `Impact · ${lost.length}` : "Impact unknown";
   }
@@ -105,11 +117,21 @@ function Browser({
       <h2 ref={heading} tabIndex={-1}>
         {q?.title ?? `Starting from ${name(view.start)}`}
       </h2>
-      {current && q ? (
+      {loadFailed ? (
+        <p role="alert">Could not load reviews. Close and reopen the queue to retry.</p>
+      ) : !reviews ? (
+        <p>Loading reviews…</p>
+      ) : current && q ? (
         <article>
-          <strong>
-            {q.state} · {q.issues.join(" · ")}
-          </strong>
+          <p>
+            <button
+              type="button"
+              onClick={() => document.getElementById("review-heading")?.focus()}
+            >
+              Your review · {current.review.state} · {current.review.assessment} ↓
+            </button>
+          </p>
+          <strong>Imported findings · {q.issues.join(" · ")}</strong>
           {q.facts.map((f) => (
             <p key={f}>{f}</p>
           ))}
@@ -145,6 +167,12 @@ function Browser({
           )}
           <SearchPlan question={q} />
           <Journal key={q.id} project={project.id} question={q.id} />
+          <ReviewPanel
+            history={history}
+            save={async (decision) =>
+              setReviews(await loadReviews(project.id, { question: q.id, decision }))
+            }
+          />
         </article>
       ) : (
         <>
@@ -175,9 +203,9 @@ function Browser({
               Review state
               <select value={state} onChange={(e) => setState(e.target.value)}>
                 <option>All states</option>
-                <option>Open</option>
-                <option>Deferred</option>
-                <option>Resolved</option>
+                {states.map((s) => (
+                  <option key={s}>{s}</option>
+                ))}
               </select>
             </label>
             <label>
@@ -196,7 +224,7 @@ function Browser({
           </p>
           <strong>{filtered.length} questions</strong>
           <ol>
-            {filtered.map(({ q, lost, inside }) => (
+            {filtered.map(({ q, lost, inside, review }) => (
               <li key={q.id}>
                 <button type="button" onClick={() => show(q.id)}>
                   <strong>{q.title}</strong>
@@ -205,7 +233,7 @@ function Browser({
                   </span>
                   <small>
                     {inside ? "Selected ancestry" : "Outside ancestry"} · {q.person.id}{" "}
-                    {q.other?.id} {q.link?.family.id} · {q.state}
+                    {q.other?.id} {q.link?.family.id} · {review.state} · {review.assessment}
                   </small>
                 </button>
               </li>
