@@ -32,3 +32,36 @@ test("demo, recovery and search stay linked to the right project", async ({ page
   await expect(page.locator("#library option")).toHaveCount(2);
   await expect(details).toContainText("Leeds");
 });
+
+test("follow a parent to conflicting births, compare sources and reopen from the audit", async ({
+  page,
+  archive,
+}) => {
+  await archive.restart(true);
+  await page.getByRole("button", { name: /Clara Vale.*1865/ }).click();
+  const evidence = page.getByRole("region", { name: "Evidence" });
+  const claim = evidence.getByRole("combobox");
+  await claim.selectOption({ index: 1 });
+  await expect(evidence).toContainText("No direct citation");
+  await page
+    .getByRole("region", { name: "Ancestry" })
+    .getByRole("button", { name: /Arthur Vale/ })
+    .click();
+  const findings = page.getByRole("region", { name: "Date findings" });
+  await expect(findings).toContainText("1837");
+  await expect(findings).toContainText("1839");
+  await evidence.getByText(/Synthetic census.*Household 12/).click();
+  await expect(evidence.getByText(/Vale Local Archive/)).toBeVisible();
+  await claim.selectOption({ index: 1 });
+  await expect(evidence).toContainText("Entry 45");
+  await expect(evidence).toContainText("Only family trees");
+  const path = page.getByRole("navigation", { name: "Ancestry path" });
+  await path.getByRole("button", { name: /Clara/ }).click();
+  await expect(findings).toHaveCount(0);
+  await expect(evidence).not.toContainText("Entry 45");
+  await page.getByText(/Chronology audit/).click();
+  await page.getByRole("button", { name: /Arthur Vale.*Findings/ }).click();
+  await expect(findings).toContainText("Incompatible birth dates");
+  await expect(path).toHaveCount(0);
+  await expect(page.getByLabel("Timeline")).toContainText("1839");
+});

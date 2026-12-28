@@ -22,6 +22,12 @@ export const demo = `${header}
 1 NAME Arthur /Vale/
 1 BIRT
 2 DATE 1837
+2 SOUR @S1@
+3 PAGE Household 12
+1 BIRT
+2 DATE 1839
+2 SOUR @S2@
+3 PAGE Entry 45
 1 FAMS @F1@
 0 @I3@ INDI
 1 NAME Clara /Vale/
@@ -34,6 +40,12 @@ export const demo = `${header}
 1 CHIL @I3@
 0 @S1@ SOUR
 1 TITL Synthetic census
+1 REPO @R1@
+0 @S2@ SOUR
+1 TITL Vale Family Tree
+1 NOTE Transcribed from a relative's chart.
+0 @R1@ REPO
+1 NAME Vale Local Archive
 0 @M1@ OBJE
 1 FILE portrait.jpg
 0 TRLR
