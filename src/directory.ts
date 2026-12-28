@@ -109,6 +109,14 @@ export function directory(records: Entry[]) {
   return people.map((person, index) => {
     const id = person.id ?? `Person ${index + 1}`;
     const aliases = labels.get(person) ?? [];
+    const preferred = new Map<string, Entry>();
+    for (const tag of ["BIRT", "DEAT"]) {
+      const marked = person.children.filter(
+        (e) => e.tag === tag && values(e, "_HEARTH_PREF").includes("Y"),
+      );
+      if (marked.length === 1 && values(marked[0], "DATE").length === 1)
+        preferred.set(tag, marked[0]);
+    }
     const relatives = new Set<string>();
     const relativeIds = new Set<string>();
     const facts = [...person.children];
@@ -153,6 +161,8 @@ export function directory(records: Entry[]) {
         return [
           {
             fact,
+            preferred: preferred.get(fact.tag) === fact,
+            alternative: preferred.has(fact.tag) && preferred.get(fact.tag) !== fact,
             position,
             tag: fact.tag,
             title: values(fact, "TYPE")[0] || events[fact.tag] || fact.tag,
@@ -167,7 +177,9 @@ export function directory(records: Entry[]) {
       .sort((a, b) => a.order - b.order);
     const lifeDates = ["BIRT", "DEAT"]
       .flatMap((tag) => {
-        const dates = timeline.filter((item) => item.tag === tag).flatMap((item) => item.dates);
+        const dates = timeline
+          .filter((item) => item.tag === tag && !item.alternative)
+          .flatMap((item) => item.dates);
         return dates.length ? [`${tag === "BIRT" ? "b." : "d."} ${dates.join(" / ")}`] : [];
       })
       .join(" · ");

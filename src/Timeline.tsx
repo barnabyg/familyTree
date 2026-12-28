@@ -19,6 +19,8 @@ export function Timeline({
             <span>{fact.dates.join(" / ") || "Date unknown"}</span>
             <div>
               <strong>{fact.title}</strong>
+              {fact.preferred && <div>Preferred date · Evidence ranking</div>}
+              {fact.alternative && <div>Alternative date retained</div>}
               {fact.detail && <div>{fact.detail}</div>}
               {fact.place && <div>{fact.place}</div>}
               {fact.notes.length > 0 && <p className="person-note">{fact.notes.join("\n")}</p>}
