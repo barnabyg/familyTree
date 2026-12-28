@@ -1,0 +1,39 @@
+{
+  "format": "Hearth",
+  "version": 1,
+  "project": {
+    "name": "Rowan.ged",
+    "original": "MCBIRUFECjEgU09VUiBTeW50aGV0aWMKMSBHRURDCjIgVkVSUyA1LjUuMQoyIEZPUk0gTElORUFHRS1MSU5LRUQKMSBDSEFSIFVURi04CjAgQEFAIElOREkKMSBOQU1FIERhbmEgL1Jvd2FuLwoxIEJJUlQKMiBEQVRFIEFCVCAxODAwCjAgVFJMUgo=",
+    "journal": [
+      {
+        "question": "[\"birth\",\"@A@\"]",
+        "entry": {
+          "kind": "search",
+          "collection": "Local index",
+          "scope": "1798–1802",
+          "date": "2025-01-01",
+          "outcome": "No matches",
+          "notes": ""
+        }
+      }
+    ],
+    "reviews": [
+      {
+        "question": "[\"birth\",\"@A@\"]",
+        "recorded": "2025-01-01T15:00:00.000Z",
+        "decision": {
+          "assessment": "Tentative",
+          "reason": "Birth year estimated from census."
+        }
+      },
+      {
+        "question": "[\"birth\",\"@A@\"]",
+        "recorded": "2025-01-02T16:00:00.000Z",
+        "decision": {
+          "state": "Deferred"
+        }
+      }
+    ]
+  },
+  "sha256": "b90a57c240173b4b5f529b5c788a96446bcb1575b332cfa374fc07b3e3f52b92"
+}

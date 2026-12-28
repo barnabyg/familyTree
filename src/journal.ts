@@ -19,7 +19,7 @@ export type JournalEntry =
     };
 export type SavedEntry = { id: number; entry: JournalEntry };
 
-function validate(data: unknown): JournalEntry {
+export function validateEntry(data: unknown): JournalEntry {
   if (!data || typeof data !== "object") throw new ImportError("Invalid journal entry.");
   function field(name: string, required = true) {
     const value = Reflect.get(data as object, name);
@@ -86,7 +86,7 @@ export function journal(db: DatabaseSync, id: number, body: Buffer): SavedEntry[
   // A separate tab may have selected another project since this question opened.
   const { question } = request;
   if ("entry" in request) {
-    const entry = validate(request.entry);
+    const entry = validateEntry(request.entry);
     db.prepare("INSERT INTO journal(project,question,entry) VALUES(?,?,?)").run(
       id,
       question,

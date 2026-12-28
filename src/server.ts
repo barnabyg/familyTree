@@ -1,6 +1,7 @@
 import { mkdirSync, readFileSync } from "node:fs";
 import { homedir } from "node:os";
 import { join } from "node:path";
+import { backup, restore, backupLimit } from "./backup.ts";
 import { reviews } from "./reviews.ts";
 import { journal } from "./journal.ts";
 import { createServer } from "node:http";
@@ -92,17 +93,31 @@ const server = createServer(async (req, res) => {
       return;
     }
     const projectId = Number(url.searchParams.get("id"));
+    if (req.method === "GET" && url.pathname === "/backup") {
+      const file = backup(db, projectId);
+      res
+        .writeHead(200, {
+          "Content-Type": "application/octet-stream",
+          "Content-Disposition": `attachment; filename="hearth-${projectId}.hearth"`,
+        })
+        .end(file);
+      return;
+    }
     if (req.method === "GET" && url.pathname === "/reviews") {
       res.end(JSON.stringify(reviews(db, projectId)));
       return;
     }
     let duplicate: number | undefined;
-    if (req.method === "POST" && ["/import", "/journal", "/reviews"].includes(url.pathname)) {
+    if (
+      req.method === "POST" &&
+      ["/import", "/journal", "/reviews", "/restore"].includes(url.pathname)
+    ) {
       const parts: Buffer[] = [];
+      const limit = url.pathname === "/restore" ? backupLimit : 32 * 1024 * 1024;
       let size = 0;
       for await (const chunk of req) {
         size += chunk.length;
-        if (size > 32 * 1024 * 1024) throw new ImportError("File exceeds 32 MiB.");
+        if (size > limit) throw new ImportError(`File exceeds ${limit / 1024 / 1024} MiB.`);
         parts.push(chunk);
       }
       if (url.pathname === "/reviews") {
@@ -113,7 +128,8 @@ const server = createServer(async (req, res) => {
         res.end(JSON.stringify(journal(db, projectId, Buffer.concat(parts))));
         return;
       }
-      duplicate = add(url.searchParams.get("name") || "Untitled", Buffer.concat(parts));
+      if (url.pathname === "/restore") restore(db, Buffer.concat(parts), select);
+      else duplicate = add(url.searchParams.get("name") || "Untitled", Buffer.concat(parts));
     } else if (req.method === "POST" && url.pathname === "/select")
       select(Number(url.searchParams.get("id")));
     else if (req.method !== "GET" || url.pathname !== "/library") {

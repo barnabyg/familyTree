@@ -39,7 +39,7 @@ main {
 .toolbar > div {
   max-width: 100%;
 }
-.toolbar label:first-child,
+.toolbar label[for="library"],
 dt {
   font-size: 13px;
   font-weight: 600;
@@ -71,6 +71,20 @@ select {
   color: white;
   font-weight: 600;
   overflow: hidden;
+}
+.project-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+}
+.upload.restore {
+  background: white;
+  color: inherit;
+  font-weight: 400;
+}
+.backup-note {
+  font-size: 14px;
+  color: #53695f;
 }
 .upload input {
   position: absolute;
