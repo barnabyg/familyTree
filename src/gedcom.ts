@@ -7,6 +7,7 @@ export function parse(bytes: Uint8Array): Entry[] {
   } catch {
     throw new ImportError("Expected a UTF-8 GEDCOM.");
   }
+  const ids = new Set<string>();
   const roots: Entry[] = [];
   const stack: Entry[] = [];
   for (const [i, line] of input.split(/\r\n?|\n/).entries()) {
@@ -16,6 +17,23 @@ export function parse(bytes: Uint8Array): Entry[] {
       throw new ImportError(`Invalid GEDCOM line ${i + 1}.`);
     const level = Number(match[1]);
     const entry = { id: match[2], tag: match[3], value: match[4] ?? "", children: [] };
+    if (entry.id) {
+      if (level !== 0 || !/^@[^@\s]+@$/.test(entry.id) || ids.has(entry.id))
+        throw new ImportError(`Invalid or repeated identifier on GEDCOM line ${i + 1}.`);
+      ids.add(entry.id);
+    }
+    if (
+      level === 0 &&
+      !entry.id &&
+      ["INDI", "FAM", "OBJE", "SOUR", "REPO", "SUBM", "NOTE"].includes(entry.tag)
+    )
+      throw new ImportError(`Missing record identifier on GEDCOM line ${i + 1}.`);
+    if (
+      (entry.tag === "HEAD" && (roots.length || entry.id || entry.value)) ||
+      roots.at(-1)?.tag === "TRLR" ||
+      (entry.tag === "TRLR" && (level !== 0 || entry.id || entry.value))
+    )
+      throw new ImportError(`Invalid GEDCOM structure on line ${i + 1}.`);
     stack.length = level;
     (stack.at(-1)?.children ?? roots).push(entry);
     stack.push(entry);

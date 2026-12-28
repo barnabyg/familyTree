@@ -50,7 +50,11 @@ const server = createServer(async (req, res) => {
     res.writeHead(403).end();
     return;
   }
-  const url = new URL(req.url ?? "/", `http://${host}`);
+  const url = URL.parse(req.url ?? "/", `http://${host}`);
+  if (!url || url.origin !== `http://${host}`) {
+    res.writeHead(400).end();
+    return;
+  }
   const asset = assets.get(url.pathname);
   if (asset) {
     res.writeHead(200, { "Content-Type": asset.type }).end(asset.data);
@@ -66,6 +70,21 @@ const server = createServer(async (req, res) => {
   }
   res.setHeader("Content-Type", "application/json");
   try {
+    if (req.method === "GET" && url.pathname === "/original") {
+      const id = Number(url.searchParams.get("id"));
+      const row = db.prepare("SELECT original FROM projects WHERE id=?").get(id);
+      if (!row) {
+        res.writeHead(404).end();
+        return;
+      }
+      res
+        .writeHead(200, {
+          "Content-Type": "application/octet-stream",
+          "Content-Disposition": `attachment; filename="original-${id}.ged"`,
+        })
+        .end(row.original);
+      return;
+    }
     let duplicate: number | undefined;
     if (req.method === "POST" && url.pathname === "/import") {
       const parts: Buffer[] = [];
