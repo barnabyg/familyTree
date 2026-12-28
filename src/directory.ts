@@ -1,13 +1,14 @@
+import { calendarText, abbreviations as months } from "./calendar.ts";
 import type { Entry } from "./gedcom.ts";
 
-function text(entry: Entry): string {
+export function text(entry: Entry): string {
   return entry.children.reduce(
     (s, child) =>
       child.tag === "CONT" ? `${s}\n${text(child)}` : child.tag === "CONC" ? s + text(child) : s,
     entry.value,
   );
 }
-function values(entry: Entry, tag: string) {
+export function values(entry: Entry, tag: string) {
   return entry.children
     .filter((child) => child.tag === tag)
     .map(text)
@@ -74,10 +75,9 @@ const events: Record<string, string> = {
   MARS: "Marriage settlement",
   _MILT: "Military service",
 };
-const months = "JAN FEB MAR APR MAY JUN JUL AUG SEP OCT NOV DEC".split(" ");
 // Sort on the first written year, retaining GEDCOM qualifiers and ranges for display.
 function dateOrder(date: string) {
-  const parts = /(?:\b(\d{1,2}) +)?(?:\b([A-Z]{3}) +)?\b(\d{3,4})\b/.exec(date.toUpperCase());
+  const parts = /(?:\b(\d{1,2}) +)?(?:\b([A-Z]{3}) +)?\b(\d{3,4})\b/.exec(calendarText(date));
   if (!parts) return Number.POSITIVE_INFINITY;
   return Number(parts[3]) * 10000 + (months.indexOf(parts[2]) + 1) * 100 + Number(parts[1] ?? 0);
 }
@@ -147,6 +147,7 @@ export function directory(records: Entry[]) {
         const detail = text(fact);
         return [
           {
+            fact,
             position,
             tag: fact.tag,
             title: values(fact, "TYPE")[0] || events[fact.tag] || fact.tag,
@@ -167,6 +168,7 @@ export function directory(records: Entry[]) {
       .join(" · ");
     return {
       id,
+      record: person,
       aliases,
       query: normalise(aliases.join(" ")),
       relatives: [...relatives],
@@ -176,3 +178,4 @@ export function directory(records: Entry[]) {
     };
   });
 }
+export type Person = ReturnType<typeof directory>[number];

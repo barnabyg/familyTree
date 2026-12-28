@@ -1,0 +1,30 @@
+.evidence label {
+  font-weight: 600;
+  font-size: 14px;
+}
+.evidence select {
+  width: 100%;
+  font-weight: 400;
+  font-size: 16px;
+}
+.reference {
+  font-size: 14px;
+  background: #f4f6f0;
+  border-radius: 8px;
+  margin-top: 8px;
+  padding: 10px 14px;
+}
+.reference summary {
+  font-weight: 600;
+  cursor: pointer;
+}
+.reference summary strong {
+  color: #733c13;
+}
+.reference p {
+  white-space: pre-wrap;
+}
+.origin {
+  border-top: 1px solid #dae0d5;
+  padding-top: 8px;
+}

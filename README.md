@@ -16,7 +16,28 @@ The loopback server stores full exports in unencrypted SQLite under `~/.hearth`.
 2. Expand the import diagnostics. The demo references a portrait but does not include its contents. Download the original GEDCOM and reimport that download. The app should offer to reopen the existing project.
 3. Import a different export. A project switch clears the search and displays only the selected project’s records. A malformed import should leave the current project available.
 
-The summary counts individual and family records, source records, citations (source occurrences outside the header and below record level) and media references (embedded or linked multimedia occurrences). Several references can point to one document. Files mentioned in the export are never retrieved. Dates and alternatives are displayed as recorded. This release does not adjudicate conflicts.
+The summary counts individual and family records, source records, citations (source occurrences outside the header and below record level) and media references (embedded or linked multimedia occurrences). Several references can point to one document. Files mentioned in the export are never retrieved. Dates and alternatives are displayed as recorded. Hearth flags questions for review and leaves the original claims intact.
+
+## Follow a question back to its sources
+
+For a separate test library, launch from the repository root with PowerShell 7 and Node 24.13 or later in the 24 series. This command creates a fresh temporary directory. Use a new terminal so your normal library setting is unchanged when you close it.
+
+```powershell
+$env:TREE_HOME = Join-Path ([IO.Path]::GetTempPath()) ([guid]::NewGuid().ToString()); npm.cmd ci && npm.cmd run demo
+```
+
+Open http://127.0.0.1:4317 and try these steps with the synthetic Vale family.
+
+1. Select Clara Vale born in 1865. Compare the two parent claims under Evidence. A family membership records a relationship but does not independently establish it.
+2. Under Ancestry, choose Arthur Vale. The path should lead from Clara to Arthur. Use Clara’s name to go back, or **Start here** to make Arthur the starting person. Choosing someone from the directory starts a new path.
+3. Arthur’s birth years 1837 and 1839 disagree. Compare the two births under **Choose a claim**. Look for Household 12 in the synthetic census at Vale Local Archive and Entry 45 in the Vale Family Tree. A tree can provide a lead without being an independent witness.
+4. Open **Chronology audit** and select Arthur to revisit his date findings from elsewhere in the project.
+
+The explorer checks for cycles on the current path. You can still reach a shared ancestor through another branch. A parent-specific `_FREL` or `_MREL` takes precedence over a shared `PEDI` value. Unknown means the export supplied no recognised type. Imported roles alone do not establish a biological relationship.
+
+Evidence groups citations by source and locator. Expand a group to check each origin. For a parent claim, only citations on the corresponding child-specific _FREL or _MREL field count as direct. Shared family and event citations remain clues. Tree labels are inferred from source titles and cannot identify every derivative source.
+
+The audit runs locally across the whole project. It compares possible date intervals, allowing two years either side for approximate years. Overlap is compatible. Month names, ISO dates and unambiguous numeric dates are accepted. Ambiguous dates such as 03/04/1900 stay unknown. A parental age below 12 or above 60 is a prompt for review only when the link explicitly indicates biological parentage and the dates place the age outside those limits.
 
 ## Verification
 
