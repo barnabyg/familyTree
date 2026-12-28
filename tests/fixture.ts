@@ -10,9 +10,11 @@ export async function upload(page: Page, content: string | Buffer, name = "Tree.
     .getByLabel("Import GEDCOM")
     .setInputFiles({ name, mimeType: "application/octet-stream", buffer: Buffer.from(content) });
 }
-export const test = base.extend<{ archive: { restart: (demo?: boolean) => Promise<void> } }>({
+export const test = base.extend<{
+  archive: { freshLibrary: () => Promise<void>; restart: (demo?: boolean) => Promise<void> };
+}>({
   archive: async ({ page }, use) => {
-    const home = mkdtempSync(join(tmpdir(), "hearth-"));
+    let home = mkdtempSync(join(tmpdir(), "hearth-"));
     const external: string[] = [];
     await page.route("**/*", (route) => {
       const url = route.request().url();
@@ -40,7 +42,15 @@ export const test = base.extend<{ archive: { restart: (demo?: boolean) => Promis
     }
     try {
       await restart();
-      await use({ restart });
+      await use({
+        restart,
+        freshLibrary: async () => {
+          await stop();
+          rmSync(home, { recursive: true, force: true, maxRetries: 5 });
+          home = mkdtempSync(join(tmpdir(), "hearth-"));
+          await restart();
+        },
+      });
       expect(external).toEqual([]);
     } finally {
       await stop();

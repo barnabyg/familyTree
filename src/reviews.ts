@@ -30,16 +30,19 @@ function validate(body: Buffer) {
     !input.question.trim()
   )
     throw new ImportError("Missing research question.");
-  const { question } = input;
+  return { question: input.question, decision: validateDecision(input) };
+}
+export function validateDecision(input: unknown): Decision {
+  if (!input || typeof input !== "object") throw new ImportError("Invalid review decision.");
   if ("state" in input) {
     const state = states.find((s) => s === input.state);
-    if (state) return { question, decision: { state } };
+    if (state) return { state };
   } else if ("assessment" in input) {
     const assessment = assessments.find((a) => a === input.assessment);
     if (assessment) {
       if (!("reason" in input) || typeof input.reason !== "string" || !input.reason.trim())
         throw new ImportError("Give a reason for this conclusion.");
-      return { question, decision: { assessment, reason: input.reason.trim() } };
+      return { assessment, reason: input.reason.trim() };
     }
   }
   throw new ImportError("Invalid review decision.");

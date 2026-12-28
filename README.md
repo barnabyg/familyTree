@@ -74,6 +74,30 @@ Use the fresh demo command under **Follow a question back to its sources**. Sele
 
 Conclusions describe your judgement of the claim. For alternative dates, specify the date in your reasons. The local library keeps dated revisions separately from calculated findings. Neither the original GEDCOM nor its download includes reviews.
 
+## Back up and restore a project
+
+Choose **Download backup** for the selected project. Keep a copy somewhere separate from the computer. The **unencrypted** `.hearth` file contains the original GEDCOM, searches, evidence, conclusions and dated state changes. Referenced media files and unsaved edits are excluded. **Download original GEDCOM** still returns only the original export.
+
+On another installation choose **Restore backup**, even in an empty library. Hearth checks the file and opens a new copy with its own project number. Restoring twice produces independent copies. Each file represents one point in time.
+
+### Try recovery offline
+
+From the repository root in a fresh PowerShell 7 terminal with Node.js 24.13 or later in the 24 series, launch a temporary empty library. Installation needs network access. Once dependencies are installed, omit the `npm.cmd ci &&` step to work offline.
+
+```powershell
+$env:TREE_HOME = Join-Path ([IO.Path]::GetTempPath()) ([guid]::NewGuid().ToString()); npm.cmd ci && npm.cmd run build && npm.cmd start
+```
+
+1. Open http://127.0.0.1:4317 and restore the synthetic `tests/v1.hearth` file. In **Research queue**, filter by **Deferred**. The birth question for Dana Rowan should have a tentative conclusion and a search with no matches.
+2. Close the queue, download a backup and restore that download. Check that there are two projects. Reopen the question in the new copy. The first copy should still have it deferred.
+3. With the second project selected, stop with Ctrl+C. Run `npm.cmd start` in the same terminal, refresh and confirm the second project is selected and the question is open.
+
+### Format and limits
+
+Version 1 is UTF-8 JSON with `format` set to `Hearth`, numeric `version`, `project` and `sha256`. The project stores its name, original bytes in base64 and oldest-first journal and review arrays keyed by research question. The checksum covers the UTF-8 bytes of `JSON.stringify(project)` in file key order. It detects accidental changes and cannot authenticate the sender. Only restore files you trust.
+
+The backup limit is 128 MiB, including base64 overhead. The original GEDCOM limit is 32 MiB. Unsupported versions, damaged files and invalid entries are rejected before changing the library. Keep the version 1 sample unchanged when adding newer formats.
+
 ## Verification
 
 Install dependencies and Chromium with `npm.cmd ci && npx.cmd playwright install chromium --only-shell`. Run `npm.cmd run verify` for Biome formatting and lint, strict TypeScript and static bug checks, isolated Playwright browser tests, npm audit and dependency checks, secretlint and the production build. This private application has no published package. Use `npm.cmd run check` and `npm.cmd test` for focused development.

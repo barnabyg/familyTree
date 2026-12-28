@@ -3,5 +3,7 @@ dist/
 test-results/
 playwright-report/
 *.ged
+*.hearth
+!tests/v1.hearth
 *.sqlite*
 .env*
