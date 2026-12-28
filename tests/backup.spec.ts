@@ -130,7 +130,7 @@ test("reject corrupt or unsupported backups without disturbing an existing proje
   const question = JSON.stringify(["birth", "@I2@"]);
   const cases: [Buffer, string][] = [
     [file.subarray(0, 100), "Invalid backup file"],
-    [Buffer.from(JSON.stringify({ ...saved, version: 2 })), "Unsupported backup version"],
+    [Buffer.from(JSON.stringify({ ...saved, version: 7 })), "Unsupported backup version"],
     [Buffer.from(JSON.stringify({ ...saved, sha256: "bad" })), "checksum mismatch"],
     [edited({ original: Buffer.from("0 HEAD").toString("base64") }), "GEDCOM"],
     [edited({ journal: [{ question, entry: { kind: "invalid" } }] }), "Invalid journal entry"],

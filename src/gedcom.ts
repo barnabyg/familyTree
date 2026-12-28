@@ -1,3 +1,4 @@
+import type { Revision } from "./history.ts";
 export type Entry = { tag: string; id?: string; value: string; children: Entry[]; line?: number };
 export class ImportError extends Error {}
 export function parse(bytes: Uint8Array): Entry[] {
@@ -71,8 +72,21 @@ export function counts(records: Entry[]) {
   };
 }
 export type Project = { id: number; name: string; records: Entry[] };
+export type DocumentInfo = {
+  id: number;
+  version: number;
+  line: number;
+  name: string;
+  citation: string;
+  recorded: string;
+};
 export type Library = {
   projects: { id: number; name: string }[];
-  current?: Project;
+  current?: Project & {
+    history: Revision[];
+    protectedQuestions: string[];
+    trust: import("./trust.ts").Trust;
+    documents: DocumentInfo[];
+  };
   duplicate?: number;
 };
