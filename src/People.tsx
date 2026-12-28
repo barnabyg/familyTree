@@ -6,6 +6,7 @@ import { directory, normalise } from "./directory.ts";
 import "./people.css";
 import { audit } from "./chronology.ts";
 import { Chronology, DateFindings } from "./Chronology.tsx";
+import { Evidence } from "./Evidence.tsx";
 
 export function People({ project }: { project: Project }) {
   const people = useMemo(() => directory(project.records), [project]);
@@ -72,13 +73,19 @@ export function People({ project }: { project: Project }) {
           )}
           {active.relatives.length > 0 && <p>{active.relatives.join(" · ")}</p>}
           {active.notes.length > 0 && <p className="person-note">{active.notes.join("\n")}</p>}
-          {report && <DateFindings report={report} />}{" "}
+          {report && <DateFindings report={report} />}
           <Ancestry
             people={byId}
             active={active}
             path={path}
             parents={links.get(active.id) ?? []}
             navigate={navigate}
+          />
+          <Evidence
+            records={project.records}
+            person={active}
+            people={byId}
+            parents={links.get(active.id) ?? []}
           />
           <h3>Timeline</h3>
           {active.timeline.length === 0 && <p>No recorded events.</p>}
