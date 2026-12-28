@@ -41,7 +41,10 @@ test("research from an intermediate version survives a rollback and backup", asy
   await expect(history).toContainText("Version 2");
   await revert(1, 3);
   await arthur.click();
-  await page.getByRole("button", { name: "Research queue" }).click();
+  await expect(arthur).toHaveAttribute("aria-pressed", "true");
+  await page.getByRole("button", { name: "Research queue" }).press("Enter");
+  const queue = page.getByRole("dialog", { name: "Research queue" });
+  await expect(queue.getByRole("heading", { name: /Starting from Arthur Vale/ })).toBeVisible();
   await page.getByLabel("Review state").selectOption("Deferred");
   await expect(question).toBeVisible();
 });
