@@ -1,6 +1,7 @@
 import { mkdirSync, readFileSync } from "node:fs";
 import { homedir } from "node:os";
 import { join } from "node:path";
+import { reviews } from "./reviews.ts";
 import { journal } from "./journal.ts";
 import { createServer } from "node:http";
 import { DatabaseSync } from "node:sqlite";
@@ -13,6 +14,8 @@ const db = new DatabaseSync(join(folder, "library.sqlite"));
 db.exec(`CREATE TABLE IF NOT EXISTS projects(id INTEGER PRIMARY KEY,name TEXT NOT NULL,original BLOB NOT NULL);
 CREATE TABLE IF NOT EXISTS journal(id INTEGER PRIMARY KEY,project INTEGER NOT NULL REFERENCES projects(id),question TEXT NOT NULL,entry TEXT NOT NULL);
 CREATE INDEX IF NOT EXISTS journal_by_question ON journal(project,question);
+CREATE TABLE IF NOT EXISTS reviews(id INTEGER PRIMARY KEY,project INTEGER NOT NULL REFERENCES projects(id),question TEXT NOT NULL,recorded TEXT NOT NULL,decision TEXT NOT NULL);
+CREATE INDEX IF NOT EXISTS reviews_by_project ON reviews(project);
 CREATE TABLE IF NOT EXISTS selection(singleton INTEGER PRIMARY KEY CHECK(singleton=1),project INTEGER REFERENCES projects(id))`);
 const selected = () =>
   db.prepare("SELECT projects.* FROM projects JOIN selection ON project=id").get() as
@@ -88,8 +91,13 @@ const server = createServer(async (req, res) => {
         .end(row.original);
       return;
     }
+    const projectId = Number(url.searchParams.get("id"));
+    if (req.method === "GET" && url.pathname === "/reviews") {
+      res.end(JSON.stringify(reviews(db, projectId)));
+      return;
+    }
     let duplicate: number | undefined;
-    if (req.method === "POST" && (url.pathname === "/import" || url.pathname === "/journal")) {
+    if (req.method === "POST" && ["/import", "/journal", "/reviews"].includes(url.pathname)) {
       const parts: Buffer[] = [];
       let size = 0;
       for await (const chunk of req) {
@@ -97,10 +105,12 @@ const server = createServer(async (req, res) => {
         if (size > 32 * 1024 * 1024) throw new ImportError("File exceeds 32 MiB.");
         parts.push(chunk);
       }
+      if (url.pathname === "/reviews") {
+        res.end(JSON.stringify(reviews(db, projectId, Buffer.concat(parts))));
+        return;
+      }
       if (url.pathname === "/journal") {
-        res.end(
-          JSON.stringify(journal(db, Number(url.searchParams.get("id")), Buffer.concat(parts))),
-        );
+        res.end(JSON.stringify(journal(db, projectId, Buffer.concat(parts))));
         return;
       }
       duplicate = add(url.searchParams.get("name") || "Untitled", Buffer.concat(parts));
