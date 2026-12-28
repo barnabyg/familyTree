@@ -5,7 +5,7 @@ import { Timeline } from "./Timeline.tsx";
 import { Duplicates } from "./Duplicates.tsx";
 import { parentLinks, type ParentLink } from "./ancestry.ts";
 import { Ancestry } from "./Ancestry.tsx";
-import { useMemo, useState } from "react";
+import { useMemo, useState, useRef } from "react";
 import type { Project } from "./gedcom.ts";
 import { directory, normalise } from "./directory.ts";
 import "./people.css";
@@ -14,6 +14,7 @@ import { Chronology, DateFindings } from "./Chronology.tsx";
 import { Evidence } from "./Evidence.tsx";
 
 export function People({ project }: { project: Project }) {
+  const timeline = useRef<HTMLHeadingElement>(null);
   const people = useMemo(() => directory(project.records), [project]);
   const [query, setQuery] = useState("");
   const [selected, setSelected] = useState(people[0]?.id);
@@ -105,7 +106,10 @@ export function People({ project }: { project: Project }) {
               records={project.records}
               links={links}
               reports={reports}
-              navigate={navigate}
+              navigate={(id, route) => {
+                navigate(id, route);
+                requestAnimationFrame(() => timeline.current?.focus());
+              }}
             />
           )}
           <Evidence
@@ -114,7 +118,7 @@ export function People({ project }: { project: Project }) {
             people={byId}
             parents={links.get(active.id) ?? []}
           />
-          <Timeline person={active} />
+          <Timeline person={active} heading={timeline} />
         </section>
       ) : (
         <p>No matching people. Try another name or spelling.</p>

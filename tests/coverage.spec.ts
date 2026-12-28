@@ -81,6 +81,7 @@ test("coverage uses shortest paths and distinct claims, with separate conflicts 
     .getByRole("button", { name: /Timeline.*Gale/ })
     .first()
     .click();
+  await expect(page.getByRole("heading", { name: "Timeline" })).toBeFocused();
   const path = page.getByRole("navigation", { name: "Ancestry path" });
   await expect(path).toContainText("Chris");
   await expect(path).toContainText("Anne");

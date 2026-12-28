@@ -1,8 +1,17 @@
+import type { Ref } from "react";
 import type { Person } from "./directory.ts";
-export function Timeline({ person }: { person: Person }) {
+export function Timeline({
+  person,
+  heading,
+}: {
+  person: Person;
+  heading?: Ref<HTMLHeadingElement>;
+}) {
   return (
     <>
-      <h3>Timeline</h3>
+      <h3 ref={heading} tabIndex={-1}>
+        Timeline
+      </h3>
       {person.timeline.length === 0 && <p>No recorded events.</p>}
       <ol aria-label="Timeline">
         {person.timeline.map((fact) => (
