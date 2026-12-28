@@ -26,7 +26,8 @@ export function Ancestry({
                 {i > 0 && (
                   <>
                     {" "}
-                    → {path[i - 1].relationship} · {path[i - 1].family.id} →{" "}
+                    → {path[i - 1].parentRef.tag} · {path[i - 1].relationship} ·{" "}
+                    {path[i - 1].family.id} →{" "}
                   </>
                 )}
                 {id === active.id ? (
@@ -54,15 +55,7 @@ export function Ancestry({
           const cycle = ids.includes(link.parentId);
           return (
             <button
-              key={
-                link.family.id +
-                ":" +
-                link.parentRef.tag +
-                ":" +
-                link.parentId +
-                ":" +
-                link.family.children.indexOf(link.parentRef)
-              }
+              key={`${link.family.id}:${link.family.children.indexOf(link.parentRef)}`}
               type="button"
               disabled={!parent || cycle}
               onClick={() => navigate(link.parentId, [...path, link])}

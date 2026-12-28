@@ -37,6 +37,7 @@ test("follow each route to a shared ancestor and stop cycles only on the current
 0 TRLR`,
   );
   const tree = page.getByRole("region", { name: "Ancestry" });
+  await expect(page.locator(".diagnostics summary")).toContainText("0 skipped tags");
   const path = tree.getByRole("navigation");
   await page.getByRole("searchbox").fill("Child");
   await expect(tree.getByRole("button", { name: /Ben/ })).toContainText("Birth");
