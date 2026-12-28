@@ -1,0 +1,30 @@
+.diagnostics {
+  margin: 0 0 24px;
+  background: #ebeee5;
+  padding: 12px 18px;
+  border-radius: 10px;
+  font-size: 14px;
+}
+.diagnostics summary {
+  cursor: pointer;
+  font-weight: 600;
+}
+.diagnostics summary span {
+  margin-left: 12px;
+  font-weight: 400;
+  color: #4c6458;
+}
+.diagnostics h3 {
+  font-size: 20px;
+  margin-bottom: 8px;
+}
+.diagnostics a {
+  color: #1b5b47;
+  font-weight: 600;
+}
+.diagnostics ul {
+  margin-top: 4px;
+  max-height: 15rem;
+  overflow: auto;
+  padding-left: 1.5rem;
+}

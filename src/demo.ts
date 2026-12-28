@@ -1,0 +1,40 @@
+export const header = `0 HEAD
+1 SOUR Hearth
+1 GEDC
+2 VERS 5.5.1
+2 FORM LINEAGE-LINKED
+1 CHAR UTF-8`;
+export const demo = `${header}
+0 @I1@ INDI
+1 NAME Clara /Vale/
+1 NAME Clara /Brooks/
+1 BIRT
+2 DATE ABT 1840
+2 PLAC York, England
+2 SOUR @S1@
+1 RESI
+2 DATE 1871
+2 PLAC Leeds, England
+2 SOUR @S1@
+1 OBJE @M1@
+1 FAMS @F1@
+0 @I2@ INDI
+1 NAME Arthur /Vale/
+1 BIRT
+2 DATE 1837
+1 FAMS @F1@
+0 @I3@ INDI
+1 NAME Clara /Vale/
+1 BIRT
+2 DATE 1865
+1 FAMC @F1@
+0 @F1@ FAM
+1 WIFE @I1@
+1 HUSB @I2@
+1 CHIL @I3@
+0 @S1@ SOUR
+1 TITL Synthetic census
+0 @M1@ OBJE
+1 FILE portrait.jpg
+0 TRLR
+`;

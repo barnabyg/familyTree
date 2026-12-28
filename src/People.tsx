@@ -1,0 +1,75 @@
+import { useMemo, useState } from "react";
+import type { Project } from "./gedcom.ts";
+import { directory, normalise } from "./directory.ts";
+import "./people.css";
+
+export function People({ project }: { project: Project }) {
+  const people = useMemo(() => directory(project.records), [project]);
+  const [query, setQuery] = useState("");
+  const [selected, setSelected] = useState(people[0]?.id);
+  const terms = normalise(query).split(/\s+/);
+  const matches = people.filter((person) => terms.every((word) => person.query.includes(word)));
+  const active = matches.find((person) => person.id === selected) ?? matches[0];
+  if (!people.length) return <p>No individuals in this project.</p>;
+  return (
+    <section className="people" aria-label="People">
+      <div className="directory">
+        <label htmlFor="search">
+          Find a person{" "}
+          <small>
+            {matches.length} of {people.length}
+          </small>
+        </label>
+        <input
+          id="search"
+          type="search"
+          placeholder="Name or variant"
+          value={query}
+          onChange={(event) => setQuery(event.target.value)}
+        />
+        <div className="results" key={query}>
+          {matches.map((person) => (
+            <button
+              type="button"
+              key={person.id}
+              aria-pressed={person === active}
+              onClick={() => setSelected(person.id)}
+            >
+              <strong>{person.aliases[0]}</strong>
+              <span>{person.lifeDates || "Dates unknown"}</span>
+              <span>{person.relatives.slice(0, 2).join(" · ") || person.id}</span>
+            </button>
+          ))}
+        </div>
+      </div>
+      {active ? (
+        <section className="profile" aria-label="Person details">
+          <small>{active.id}</small>
+          <h2>{active.aliases[0]}</h2>
+          {active.aliases.length > 1 && (
+            <p>Also recorded as {active.aliases.slice(1).join(" · ")}</p>
+          )}
+          {active.relatives.length > 0 && <p>{active.relatives.join(" · ")}</p>}
+          {active.notes.length > 0 && <p className="person-note">{active.notes.join("\n")}</p>}
+          <h3>Timeline</h3>
+          {active.timeline.length === 0 && <p>No recorded events.</p>}
+          <ol aria-label="Timeline">
+            {active.timeline.map((fact) => (
+              <li key={fact.position}>
+                <span>{fact.dates.join(" / ") || "Date unknown"}</span>
+                <div>
+                  <strong>{fact.title}</strong>
+                  {fact.detail && <div>{fact.detail}</div>}
+                  {fact.place && <div>{fact.place}</div>}
+                  {fact.notes.length > 0 && <p className="person-note">{fact.notes.join("\n")}</p>}
+                </div>
+              </li>
+            ))}
+          </ol>
+        </section>
+      ) : (
+        <p>No matching people. Try another name or spelling.</p>
+      )}
+    </section>
+  );
+}

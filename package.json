@@ -1,0 +1,29 @@
+{
+  "name": "family-tree",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "build": "esbuild src/app.tsx --bundle --minify --outdir=dist",
+    "start": "node --disable-warning=ExperimentalWarning src/server.ts",
+    "demo": "npm run build && npm start -- --demo",
+    "format": "biome format --write .",
+    "lint": "biome lint --error-on-warnings .",
+    "check": "biome format . && npm run lint && tsc --noEmit",
+    "test": "playwright test",
+    "verify": "npm run check && npm test && npm audit && npm ls --all && secretlint \"{src,tests}/**/*\" \"*.json\" \".github/**/*.yml\" && npm run build"
+  },
+  "dependencies": {
+    "react": "19.3.1",
+    "react-dom": "19.3.1"
+  },
+  "devDependencies": {
+    "@biomejs/biome": "2.6.12",
+    "@playwright/test": "1.66.1",
+    "@types/node": "24.19.5",
+    "@types/react": "19.3.4",
+    "@types/react-dom": "19.3.0",
+    "esbuild": "0.28.2",
+    "secretlint": "14.1.0",
+    "typescript": "6.0.3"
+  }
+}
