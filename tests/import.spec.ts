@@ -3,7 +3,7 @@ import { demo } from "../src/demo.ts";
 test("offline projects stay separate and remember selection", async ({ page, archive }) => {
   await upload(page, demo, "Vale.ged");
   const totals = page.locator(".counts dd");
-  await expect(totals).toHaveText(["3", "1", "2", "4", "1"]);
+  await expect(totals).toHaveText(["6", "2", "2", "6", "1"]);
   await upload(page, demo.replace("1 OBJE @M1@", "1 NOTE No portrait"), "Other.ged");
   await expect(totals.last()).toHaveText("0");
   await upload(page, demo, "Copy.ged");

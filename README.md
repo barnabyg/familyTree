@@ -6,7 +6,7 @@ Local family archive for UTF-8 lineage-linked GEDCOM 5.5.1 (up to 32 MiB per fil
 npm.cmd ci && npm.cmd run demo
 ```
 
-Open http://127.0.0.1:4317. A new library starts with the synthetic Vale family (three people, one family). Import a GEDCOM, switch projects and import the same bytes again to reopen the original. Restart to check the last selection. Stop with Ctrl+C. Installation needs network access. Once installed, `npm.cmd run demo` works offline. For an empty initial library use `npm.cmd run build && npm.cmd start`.
+Open http://127.0.0.1:4317. A new library starts with the synthetic Vale family (six people, two families). Import a GEDCOM, switch projects and import the same bytes again to reopen the original. Restart to check the last selection. Stop with Ctrl+C. Installation needs network access. Once installed, `npm.cmd run demo` works offline. For an empty initial library use `npm.cmd run build && npm.cmd start`.
 
 The loopback server stores full exports in unencrypted SQLite under `~/.hearth`. Set TREE_HOME to use a separate folder. Use a trusted local account. Keep personal files outside Git. The server only serves bundled assets and project data.
 
@@ -38,6 +38,16 @@ The explorer checks for cycles on the current path. You can still reach a shared
 Evidence groups citations by source and locator. Expand a group to check each origin. For a parent claim, only citations on the corresponding child-specific _FREL or _MREL field count as direct. Shared family and event citations remain clues. Tree labels are inferred from source titles and cannot identify every derivative source.
 
 The audit runs locally across the whole project. It compares possible date intervals, allowing two years either side for approximate years. Overlap is compatible. Month names, ISO dates and unambiguous numeric dates are accepted. Ambiguous dates such as 03/04/1900 stay unknown. A parental age below 12 or above 60 is a prompt for review only when the link explicitly indicates biological parentage and the dates place the age outside those limits.
+
+## Compare records and assess a branch
+
+Use the fresh demo command above if your library already contains an older demo. Select Clara Vale born in 1865.
+
+1. Under **Check a parent link**, choose Arthur. Without that link Clara would lose three ancestors in the imported tree — Arthur, Edith Stone (@I4@) and Walter Vale. This preview leaves the tree untouched. Shared ancestors still reachable by another route stay connected. A reachable cycle or a missing selected parent makes impact unavailable.
+2. Open **Possible duplicates** in the directory. Compare the two Edith Stones. Both were born in Ripon and 1811 falls within the range for ABT 1810. Only @I6@ lists an occupation of weaver. Close the comparison. The two records stay separate. A match requires a normalised recorded name, overlapping birth dates and either a matching birthplace or a shared close relative’s record ID.
+3. Open **Evidence coverage by generation**. Generation 0 is Clara. Generation 1 has two cited births across two people, one birth conflict and one directly cited parent link out of two. Expand generation 2 to see Edith’s tree-only citation and Walter’s unknown birth. The unconnected Edith does not count. Open a timeline to see a shortest route back to Clara.
+
+Each person counts once at the nearest generation. Each recorded link counts at the child’s generation. Denominators include unknowns. A missing birth event, a broken parent reference or only unresolved direct citations produces an unknown. A recorded claim with no direct citation is a gap. Any usable direct citation counts, even on an alternative birth or in a family tree. Coverage measures documentation in this export and cannot establish truth.
 
 ## Verification
 

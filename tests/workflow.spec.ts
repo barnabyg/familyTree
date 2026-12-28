@@ -50,9 +50,10 @@ test("follow a parent to conflicting births, compare sources and reopen from the
   const findings = page.getByRole("region", { name: "Date findings" });
   await expect(findings).toContainText("1837");
   await expect(findings).toContainText("1839");
+  await claim.selectOption({ index: 2 });
   await evidence.getByText(/Synthetic census.*Household 12/).click();
   await expect(evidence.getByText(/Vale Local Archive/)).toBeVisible();
-  await claim.selectOption({ index: 1 });
+  await claim.selectOption({ index: 3 });
   await expect(evidence).toContainText("Entry 45");
   await expect(evidence).toContainText("Only family trees");
   const path = page.getByRole("navigation", { name: "Ancestry path" });
@@ -64,4 +65,33 @@ test("follow a parent to conflicting births, compare sources and reopen from the
   await expect(findings).toContainText("Incompatible birth dates");
   await expect(path).toHaveCount(0);
   await expect(page.getByLabel("Timeline")).toContainText("1839");
+});
+
+test("a possible duplicate outside the ancestry stays out of impact and coverage", async ({
+  page,
+  archive,
+}) => {
+  await archive.restart(true);
+  await page.getByRole("button", { name: /Clara Vale.*1865/ }).click();
+  const impact = page.getByRole("region", { name: "Link impact" });
+  await impact.getByRole("combobox").selectOption({ index: 2 });
+  await expect(impact).toContainText("3 ancestors lost");
+  for (const person of ["Arthur Vale @I2@", "Edith Stone @I4@", "Walter Vale @I5@"])
+    await expect(impact).toContainText(person);
+  await expect(impact).not.toContainText("@I6@");
+  await page.getByText("Possible duplicates · 1").click();
+  await page.getByRole("button", { name: /@I4@ and @I6@/ }).click();
+  const dialog = page.getByRole("dialog");
+  await expect(dialog).toContainText("Shared birthplace · Ripon");
+  await expect(dialog).toContainText("Weaver");
+  await dialog.getByRole("button", { name: "Close" }).click();
+  await expect(impact).toContainText("3 ancestors lost");
+  await page.getByText("Evidence coverage by generation").click();
+  const generations = page.locator(".generation");
+  await expect(generations).toHaveCount(3);
+  await expect(generations.nth(1)).toContainText("Direct parent links · 1/2");
+  await expect(generations.last()).toContainText("Cited births · 1/2 · 1 unknown");
+  await generations.last().locator("summary").first().click();
+  await expect(generations.last()).toContainText("Tree only");
+  await expect(generations.last()).not.toContainText("@I6@");
 });
