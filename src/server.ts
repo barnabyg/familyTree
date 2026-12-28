@@ -1,3 +1,4 @@
+import { execFile } from "node:child_process";
 import { mkdirSync, readFileSync } from "node:fs";
 import { homedir } from "node:os";
 import { join } from "node:path";
@@ -159,6 +160,11 @@ server.listen(Number(process.env.PORT ?? 4317), "127.0.0.1", () => {
   if (address && typeof address !== "string") {
     const url = `http://127.0.0.1:${address.port}`;
     console.log(`Hearth running at ${url}`);
+    if (process.platform === "win32" && process.argv.includes("--open")) {
+      execFile("cmd.exe", ["/d", "/c", "start", url], (error) => {
+        if (error) console.error(`Open ${url} in your browser.`);
+      });
+    }
     process.send?.(url);
   }
 });
