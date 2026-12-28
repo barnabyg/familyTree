@@ -1,0 +1,25 @@
+.search-plan form > div {
+  display: grid;
+  grid-template-columns: 7rem minmax(0, 1fr) auto;
+  gap: 8px;
+  align-items: center;
+  margin-bottom: 10px;
+}
+.search-plan a {
+  display: block;
+  color: #246450;
+  padding: 6px 0;
+}
+.search-plan button {
+  background: #246450;
+  color: white;
+}
+@media (max-width: 600px) {
+  .search-plan form > div {
+    grid-template-columns: 1fr auto;
+  }
+  .search-plan input[type="text"] {
+    grid-column: 1 / -1;
+    grid-row: 2;
+  }
+}

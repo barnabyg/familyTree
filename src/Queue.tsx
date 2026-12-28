@@ -1,3 +1,4 @@
+import { SearchPlan } from "./SearchPlan.tsx";
 import { useMemo, useState, useRef } from "react";
 import type { ParentLink } from "./ancestry.ts";
 import type { Report } from "./chronology.ts";
@@ -138,6 +139,7 @@ function Browser({
               selected ancestry.
             </p>
           )}
+          <SearchPlan question={q} />
         </article>
       ) : (
         <>
