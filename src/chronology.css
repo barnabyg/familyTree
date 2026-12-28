@@ -1,0 +1,31 @@
+.chronology {
+  border-top: 1px solid #dae0d5;
+  margin-top: 16px;
+  padding-top: 16px;
+}
+.chronology summary {
+  cursor: pointer;
+  font-weight: 600;
+}
+.chronology > div {
+  max-height: 40vh;
+  overflow: auto;
+}
+.chronology button {
+  text-align: left;
+  width: 100%;
+  margin-bottom: 6px;
+}
+.chronology button:hover {
+  background: #f4f8f5;
+}
+.chronology small {
+  display: block;
+}
+.finding {
+  background: #fff5df;
+  padding: 14px 18px;
+  margin: 12px 0;
+  border-radius: 8px;
+  white-space: pre-wrap;
+}
