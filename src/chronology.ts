@@ -84,7 +84,14 @@ function claims(person: Person, tag: string) {
     });
 }
 type Claim = ReturnType<typeof claims>[number];
-export type Finding = { title: string; reason: string; left: string; right: string };
+export type Finding = {
+  subject: "birth" | "death" | "lifespan" | ParentLink;
+  prompt: boolean;
+  title: string;
+  reason: string;
+  left: string;
+  right: string;
+};
 export type Report = {
   person: Person;
   birthConflict: boolean;
@@ -98,11 +105,18 @@ export function audit(people: Person[], links: Map<string, ParentLink[]>) {
     const born = births.get(person.id) ?? [];
     const died = claims(person, "DEAT");
     const findings = new Map<string, Finding>();
-    function add(title: string, reason: string, a: Claim, b: Claim) {
-      const finding = { title, reason, left: a.label, right: b.label };
+    function add(
+      subject: Finding["subject"],
+      title: string,
+      reason: string,
+      a: Claim,
+      b: Claim,
+      prompt = false,
+    ) {
+      const finding = { subject, prompt, title, reason, left: a.label, right: b.label };
       findings.set(JSON.stringify(finding), finding);
     }
-    function disagreements(dates: Claim[], kind: string) {
+    function disagreements(dates: Claim[], kind: "birth" | "death") {
       for (const [i, a] of dates.entries()) {
         for (const b of dates.slice(i + 1)) {
           if (
@@ -110,7 +124,7 @@ export function audit(people: Person[], links: Map<string, ParentLink[]>) {
             b.bounds &&
             (a.bounds.first > b.bounds.last || b.bounds.first > a.bounds.last)
           )
-            add(`Incompatible ${kind} dates`, "The possible dates do not overlap.", a, b);
+            add(kind, `Incompatible ${kind} dates`, "The possible dates do not overlap.", a, b);
         }
       }
     }
@@ -122,6 +136,7 @@ export function audit(people: Person[], links: Map<string, ParentLink[]>) {
       for (const death of died) {
         if (death.bounds && birth.bounds.first > death.bounds.last)
           add(
+            "lifespan",
             "Birth after death",
             "The earliest possible birth is after the latest possible death.",
             birth,
@@ -134,6 +149,7 @@ export function audit(people: Person[], links: Map<string, ParentLink[]>) {
           const context = `Family ${link.family.id} · ${link.relationship}.`;
           if (parent.bounds.first > birth.bounds.last) {
             add(
+              link,
               "Parent born after child",
               `${context} The earliest possible parent birth is after the latest possible child birth. Check the dates and relationship.`,
               parent,
@@ -144,10 +160,12 @@ export function audit(people: Person[], links: Map<string, ParentLink[]>) {
             const oldest = age(parent.bounds.first, birth.bounds.last);
             if (oldest < 12 || youngest > 60)
               add(
+                link,
                 "Review prompt · unusual parental age",
                 `${context} Assuming biological parentage, every possible age for these dates is ${oldest < 12 ? "under 12" : "over 60"}. This alone does not establish an error.`,
                 parent,
                 birth,
+                true,
               );
           }
         }

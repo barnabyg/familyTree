@@ -49,6 +49,12 @@ Use the fresh demo command above if your library already contains an older demo.
 
 Each person counts once at the nearest generation. Each recorded link counts at the child’s generation. Denominators include unknowns. A missing birth event, a broken parent reference or only unresolved direct citations produces an unknown. A recorded claim with no direct citation is a gap. Any usable direct citation counts, even on an alternative birth or in a family tree. Coverage measures documentation in this export and cannot establish truth.
 
+## Prioritise research
+
+Use the fresh demo command above. Select Clara Vale born in 1865 and open **Research queue**. The incompatible birth dates for Arthur come first. Switch to **Impact first** and open **Was Arthur Vale a parent of Clara Vale?** The missing direct citation deserves attention because three people depend on this link — Arthur, Edith (@I4@) and Walter. Choose **Back to questions** and filter by the Arthur branch to see the possible duplicate Edith records.
+
+A pair belongs to the selected ancestry if either record is reachable. Select **Whole project** to include unrelated claims too. Opening the queue recalculates findings from the unchanged import. Questions begin open. Review decisions are planned separately.
+
 ## Verification
 
 Install dependencies and Chromium with `npm.cmd ci && npx.cmd playwright install chromium --only-shell`. Run `npm.cmd run verify` for Biome formatting and lint, strict TypeScript and static bug checks, isolated Playwright browser tests, npm audit and dependency checks, secretlint and the production build. This private application has no published package. Use `npm.cmd run check` and `npm.cmd test` for focused development.

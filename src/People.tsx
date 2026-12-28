@@ -1,3 +1,4 @@
+import { Queue } from "./Queue.tsx";
 import { Coverage } from "./Coverage.tsx";
 import { ancestryFrom } from "./reachability.ts";
 import { Impact } from "./Impact.tsx";
@@ -36,6 +37,17 @@ export function People({ project }: { project: Project }) {
   if (!people.length) return <p>No individuals in this project.</p>;
   return (
     <section className="people" aria-label="People">
+      {view && (
+        <Queue
+          key={`queue-${view.start}`}
+          project={project}
+          reports={reports}
+          links={links}
+          people={byId}
+          view={view}
+          navigate={navigate}
+        />
+      )}
       <div className="directory">
         <label htmlFor="search">
           Find a person{" "}

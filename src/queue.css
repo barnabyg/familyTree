@@ -1,0 +1,64 @@
+.research {
+  grid-column: 1 / -1;
+}
+.research > button {
+  background: #246450;
+  color: white;
+  font-weight: 600;
+}
+.research dialog {
+  width: min(850px, 94%);
+  border: 0;
+  border-radius: 16px;
+  padding: clamp(16px, 4vw, 36px);
+  color: inherit;
+  overscroll-behavior: contain;
+}
+.research dialog::backdrop {
+  background: #102c24aa;
+}
+.research h2 {
+  font-size: 30px;
+}
+.research h3 {
+  font-size: 24px;
+}
+.queue-controls {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(160px, 100%), 1fr));
+  gap: 12px;
+}
+.queue-controls label {
+  min-width: 0;
+  font-size: 14px;
+  font-weight: 600;
+}
+.queue-controls select {
+  width: 100%;
+  padding: 9px;
+  font-weight: 400;
+}
+.research ol {
+  padding-left: 28px;
+}
+.research li > button {
+  display: grid;
+  text-align: left;
+  width: 100%;
+  gap: 4px;
+  margin-bottom: 10px;
+}
+.research li > button:hover {
+  background: #eff6ef;
+  border-color: #327259;
+}
+.research small {
+  color: #53695f;
+}
+.research article > p {
+  white-space: pre-wrap;
+}
+.research article > h3 {
+  border-top: 1px solid #dae0d5;
+  padding-top: 20px;
+}
