@@ -4,6 +4,9 @@ import { ancestryFrom } from "./reachability.ts";
 import { Impact } from "./Impact.tsx";
 import { Timeline } from "./Timeline.tsx";
 import { Duplicates } from "./Duplicates.tsx";
+import { duplicateFindings } from "./duplicates.ts";
+import { FindFix } from "./FindFix.tsx";
+import type { Revision } from "./history.ts";
 import { parentLinks, type ParentLink } from "./ancestry.ts";
 import { Ancestry } from "./Ancestry.tsx";
 import { useMemo, useState, useRef } from "react";
@@ -13,10 +16,21 @@ import "./people.css";
 import { audit } from "./chronology.ts";
 import { Chronology, DateFindings } from "./Chronology.tsx";
 import { Evidence } from "./Evidence.tsx";
+import { Correction, type RevisionControls } from "./Revisions.tsx";
 
-export function People({ project }: { project: Project }) {
+export function People({
+  project,
+  controls,
+  version,
+}: {
+  project: Project & { history: Revision[]; protectedQuestions: string[] };
+  controls: RevisionControls;
+  version: number;
+}) {
   const timeline = useRef<HTMLHeadingElement>(null);
   const people = useMemo(() => directory(project.records), [project]);
+  const pairs = useMemo(() => duplicateFindings(people), [people]);
+  const last = project.history.at(-1);
   const [query, setQuery] = useState("");
   const [selected, setSelected] = useState(people[0]?.id);
   const byId = useMemo(() => new Map(people.map((p) => [p.id, p])), [people]);
@@ -37,9 +51,23 @@ export function People({ project }: { project: Project }) {
   if (!people.length) return <p>No individuals in this project.</p>;
   return (
     <section className="people" aria-label="People">
+      <FindFix
+        projectId={project.id}
+        version={version}
+        key={version}
+        records={project.records}
+        reports={reports}
+        pairs={pairs}
+        controls={controls}
+        navigate={navigate}
+        lastBatch={last?.automatic ? last.changes.length : 0}
+        checked={last?.safe === true}
+        protectedQuestions={project.protectedQuestions}
+        datesResolved={last?.dates === true}
+      />
       {view && (
         <Queue
-          key={`queue-${view.start}`}
+          key={`queue-${view.start}-${version}`}
           project={project}
           reports={reports}
           links={links}
@@ -83,12 +111,13 @@ export function People({ project }: { project: Project }) {
           ))}
         </div>
         <Chronology reports={reports} open={navigate} />
-        <Duplicates people={people} />
+        <Duplicates findings={pairs} />
       </div>
       {active ? (
-        <section key={active.id} className="profile" aria-label="Person details">
+        <section key={`${active.id}-${version}`} className="profile" aria-label="Person details">
           <small>{active.id}</small>
           <h2>{active.aliases[0]}</h2>
+          <Correction person={active.id} controls={controls} />
           {active.aliases.length > 1 && (
             <p>Also recorded as {active.aliases.slice(1).join(" · ")}</p>
           )}
@@ -125,6 +154,9 @@ export function People({ project }: { project: Project }) {
             />
           )}
           <Evidence
+            trust={controls.trust}
+            documents={controls.documents}
+            project={project.id}
             records={project.records}
             person={active}
             people={byId}

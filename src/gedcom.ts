@@ -1,4 +1,5 @@
-export type Entry = { tag: string; id?: string; value: string; children: Entry[] };
+import type { Revision } from "./history.ts";
+export type Entry = { tag: string; id?: string; value: string; children: Entry[]; line?: number };
 export class ImportError extends Error {}
 export function parse(bytes: Uint8Array): Entry[] {
   let input: string;
@@ -16,7 +17,9 @@ export function parse(bytes: Uint8Array): Entry[] {
     if (!match || Number(match[1]) > stack.length)
       throw new ImportError(`Invalid GEDCOM line ${i + 1}.`);
     const level = Number(match[1]);
-    const entry = { id: match[2], tag: match[3], value: match[4] ?? "", children: [] };
+    const entry: Entry = { id: match[2], tag: match[3], value: match[4] ?? "", children: [] };
+    if (level === 2 && ["DATE", "PLAC"].includes(entry.tag)) entry.line = i + 1;
+    if (level === 1 && ["NAME", "BIRT", "DEAT"].includes(entry.tag)) entry.line = i + 1;
     if (entry.id) {
       if (level !== 0 || !/^@[^@\s]+@$/.test(entry.id) || ids.has(entry.id))
         throw new ImportError(`Invalid or repeated identifier on GEDCOM line ${i + 1}.`);
@@ -69,8 +72,21 @@ export function counts(records: Entry[]) {
   };
 }
 export type Project = { id: number; name: string; records: Entry[] };
+export type DocumentInfo = {
+  id: number;
+  version: number;
+  line: number;
+  name: string;
+  citation: string;
+  recorded: string;
+};
 export type Library = {
   projects: { id: number; name: string }[];
-  current?: Project;
+  current?: Project & {
+    history: Revision[];
+    protectedQuestions: string[];
+    trust: import("./trust.ts").Trust;
+    documents: DocumentInfo[];
+  };
   duplicate?: number;
 };

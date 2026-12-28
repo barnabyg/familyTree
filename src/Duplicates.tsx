@@ -1,11 +1,9 @@
-import { useMemo, useRef, useState } from "react";
-import type { Person } from "./directory.ts";
-import { duplicateFindings, type DuplicateFinding } from "./duplicates.ts";
+import { useRef, useState } from "react";
+import type { DuplicateFinding } from "./duplicates.ts";
 import { Timeline } from "./Timeline.tsx";
 import "./duplicates.css";
 
-export function Duplicates({ people }: { people: Person[] }) {
-  const findings = useMemo(() => duplicateFindings(people), [people]);
+export function Duplicates({ findings }: { findings: DuplicateFinding[] }) {
   const [pair, select] = useState<DuplicateFinding>();
   const dialog = useRef<HTMLDialogElement>(null);
   return (

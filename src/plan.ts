@@ -14,7 +14,9 @@ export function planFor(question: Question) {
   const people = subjects(question);
   const death = question.kind === "death";
   const events = people.flatMap((person) =>
-    person.timeline.filter((event) => event.tag === (death ? "DEAT" : "BIRT")),
+    person.timeline.filter(
+      (event) => !event.alternative && event.tag === (death ? "DEAT" : "BIRT"),
+    ),
   );
   const places = events.map((event) => event.place).filter(Boolean);
   const dates = events.flatMap((event) => event.dates);
@@ -49,7 +51,7 @@ export function planFor(question: Question) {
   const plausible = people.some((person) => {
     const datesFor = (tag: string) =>
       person.timeline
-        .filter((event) => event.tag === tag)
+        .filter((event) => !event.alternative && event.tag === tag)
         .flatMap((event) => event.dates.map(interval))
         .filter((b) => b !== undefined);
     const births = datesFor("BIRT");

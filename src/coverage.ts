@@ -31,7 +31,7 @@ export function claimRows(
   const { person } = report;
   const row: Generation = { births: [], parents: [] };
 
-  const births = person.timeline.filter((event) => event.tag === "BIRT");
+  const births = person.timeline.filter((event) => !event.alternative && event.tag === "BIRT");
   const groups = index.references(births.flatMap((event) => index.eventOrigins(event, true)));
   row.births.push({
     person,

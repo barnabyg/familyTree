@@ -66,7 +66,7 @@ function age(birth: number, at: number) {
 
 function claims(person: Person, tag: string) {
   return person.timeline
-    .filter((event) => event.tag === tag)
+    .filter((event) => !event.alternative && event.tag === tag)
     .flatMap((event) => {
       const references = event.fact.children
         .filter((c) => c.tag === "SOUR")

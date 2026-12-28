@@ -1,3 +1,5 @@
+import { policy, type Trust } from "./trust.ts";
+import type { DocumentInfo } from "./gedcom.ts";
 import { useMemo, useState } from "react";
 import type { Entry } from "./gedcom.ts";
 import { values, type Person } from "./directory.ts";
@@ -7,8 +9,17 @@ import "./evidence.css";
 
 type Index = ReturnType<typeof evidenceIndex>;
 
-export function ReferenceDetails({ group, index }: { group: Reference; index: Index }) {
+export function ReferenceDetails({
+  group,
+  index,
+  trust,
+}: {
+  group: Reference;
+  index: Index;
+  trust?: Trust;
+}) {
   const { source, origins } = group;
+  const rule = trust && policy(trust, group.title, group.ref);
   return (
     <details className="reference">
       <summary>
@@ -16,6 +27,14 @@ export function ReferenceDetails({ group, index }: { group: Reference; index: In
         {origins.length === 1 ? "reference" : "references"}
         {group.tree && <strong> · Family tree · not independent corroboration</strong>}
       </summary>
+      {rule && (
+        <p>
+          {rule.name} · {rule.rating} ·{" "}
+          {rule.automatic && !["Excluded", "Lead only"].includes(rule.rating)
+            ? "Eligible for evidence ranking"
+            : "Manual review only"}
+        </p>
+      )}
       {source && (
         <>
           <p>
@@ -66,12 +85,18 @@ export function ReferenceDetails({ group, index }: { group: Reference; index: In
 }
 
 export function Evidence({
+  trust,
+  documents,
+  project,
   records,
   person,
   people,
   parents,
 }: {
   records: Entry[];
+  trust: Trust;
+  documents: DocumentInfo[];
+  project: number;
   person: Person;
   people: Map<string, Person>;
   parents: ParentLink[];
@@ -115,8 +140,19 @@ export function Evidence({
             : "Direct citation recorded."}{" "}
         {parent && "Household and event records are clues only."}
       </p>
+      {event &&
+        documents
+          .filter(
+            (d) => event.fact.line === d.line || event.fact.children.some((f) => f.line === d.line),
+          )
+          .map((d) => (
+            <p key={d.id}>
+              Supporting document · Version {d.version} · {d.citation} ·{" "}
+              <a href={`/document?id=${project}&file=${d.id}`}>View file · {d.name}</a>
+            </p>
+          ))}
       {groups.map((group) => (
-        <ReferenceDetails key={selection + group.key} group={group} index={index} />
+        <ReferenceDetails trust={trust} key={selection + group.key} group={group} index={index} />
       ))}
     </section>
   );

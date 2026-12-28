@@ -13,6 +13,7 @@
     "verify": "npm run check && npm test && npm audit && npm ls --all && secretlint \"{src,tests}/**/*\" \"*.json\" \".github/**/*.yml\" && npm run build"
   },
   "dependencies": {
+    "playwright": "1.66.1",
     "react": "19.3.1",
     "react-dom": "19.3.1"
   },

@@ -12,7 +12,7 @@ function candidate(person: Person) {
     if (key(name)) names.set(key(name), name);
   }
   const births = person.timeline
-    .filter((event) => event.tag === "BIRT")
+    .filter((event) => !event.alternative && event.tag === "BIRT")
     .flatMap((event) => {
       const places = values(event.fact, "PLAC").filter((place) => key(place));
       return event.dates.flatMap((date) => {
