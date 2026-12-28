@@ -40,16 +40,6 @@
   margin: 4px 0;
   padding: 12px;
 }
-.results button:hover {
-  background: #f4f6f0;
-}
-.results button[aria-pressed="true"] {
-  background: #e1eee7;
-  border-color: #a4c5b6;
-}
-.results button:focus-visible {
-  outline-offset: -3px;
-}
 .results span {
   display: block;
   color: #476658;
@@ -130,4 +120,42 @@
     grid-template-columns: 1fr;
     gap: 2px;
   }
+}
+.ancestry nav {
+  margin-bottom: 12px;
+  line-height: 2.6;
+}
+.ancestry button {
+  padding: 6px 10px;
+}
+.parents {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(200px, 100%), 1fr));
+  gap: 10px;
+}
+.parents button {
+  text-align: left;
+  background: #f4f8f5;
+}
+.parents small,
+.parents strong {
+  display: block;
+}
+.ancestry button:disabled {
+  background: #ffedcd;
+  color: #733c13;
+  cursor: default;
+}
+.ancestry button:where(:enabled):hover {
+  border-color: #327259;
+}
+.results button:hover {
+  background: #f4f6f0;
+}
+.results button[aria-pressed="true"] {
+  background: #e1eee7;
+  border-color: #a4c5b6;
+}
+.results button:focus-visible {
+  outline-offset: -3px;
 }

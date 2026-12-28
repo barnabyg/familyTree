@@ -1,13 +1,13 @@
 import type { Entry } from "./gedcom.ts";
 
-function text(entry: Entry): string {
+export function text(entry: Entry): string {
   return entry.children.reduce(
     (s, child) =>
       child.tag === "CONT" ? `${s}\n${text(child)}` : child.tag === "CONC" ? s + text(child) : s,
     entry.value,
   );
 }
-function values(entry: Entry, tag: string) {
+export function values(entry: Entry, tag: string) {
   return entry.children
     .filter((child) => child.tag === tag)
     .map(text)
@@ -147,6 +147,7 @@ export function directory(records: Entry[]) {
         const detail = text(fact);
         return [
           {
+            fact,
             position,
             tag: fact.tag,
             title: values(fact, "TYPE")[0] || events[fact.tag] || fact.tag,
@@ -167,6 +168,7 @@ export function directory(records: Entry[]) {
       .join(" · ");
     return {
       id,
+      record: person,
       aliases,
       query: normalise(aliases.join(" ")),
       relatives: [...relatives],
@@ -176,3 +178,4 @@ export function directory(records: Entry[]) {
     };
   });
 }
+export type Person = ReturnType<typeof directory>[number];

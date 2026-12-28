@@ -1,3 +1,5 @@
+import { parentLinks, type ParentLink } from "./ancestry.ts";
+import { Ancestry } from "./Ancestry.tsx";
 import { useMemo, useState } from "react";
 import type { Project } from "./gedcom.ts";
 import { directory, normalise } from "./directory.ts";
@@ -7,6 +9,14 @@ export function People({ project }: { project: Project }) {
   const people = useMemo(() => directory(project.records), [project]);
   const [query, setQuery] = useState("");
   const [selected, setSelected] = useState(people[0]?.id);
+  const byId = useMemo(() => new Map(people.map((p) => [p.id, p])), [people]);
+  const links = useMemo(() => parentLinks(project.records), [project]);
+  const [path, setPath] = useState<ParentLink[]>([]);
+  function navigate(id: string, next: ParentLink[] = []) {
+    setQuery("");
+    setSelected(id);
+    setPath(next);
+  }
   const terms = normalise(query).split(/\s+/);
   const matches = people.filter((person) => terms.every((word) => person.query.includes(word)));
   const active = matches.find((person) => person.id === selected) ?? matches[0];
@@ -25,7 +35,10 @@ export function People({ project }: { project: Project }) {
           type="search"
           placeholder="Name or variant"
           value={query}
-          onChange={(event) => setQuery(event.target.value)}
+          onChange={(event) => {
+            setPath([]);
+            setQuery(event.target.value);
+          }}
         />
         <div className="results" key={query}>
           {matches.map((person) => (
@@ -33,7 +46,10 @@ export function People({ project }: { project: Project }) {
               type="button"
               key={person.id}
               aria-pressed={person === active}
-              onClick={() => setSelected(person.id)}
+              onClick={() => {
+                setPath([]);
+                setSelected(person.id);
+              }}
             >
               <strong>{person.aliases[0]}</strong>
               <span>{person.lifeDates || "Dates unknown"}</span>
@@ -43,7 +59,7 @@ export function People({ project }: { project: Project }) {
         </div>
       </div>
       {active ? (
-        <section className="profile" aria-label="Person details">
+        <section key={active.id} className="profile" aria-label="Person details">
           <small>{active.id}</small>
           <h2>{active.aliases[0]}</h2>
           {active.aliases.length > 1 && (
@@ -51,6 +67,13 @@ export function People({ project }: { project: Project }) {
           )}
           {active.relatives.length > 0 && <p>{active.relatives.join(" · ")}</p>}
           {active.notes.length > 0 && <p className="person-note">{active.notes.join("\n")}</p>}
+          <Ancestry
+            people={byId}
+            active={active}
+            path={path}
+            parents={links.get(active.id) ?? []}
+            navigate={navigate}
+          />
           <h3>Timeline</h3>
           {active.timeline.length === 0 && <p>No recorded events.</p>}
           <ol aria-label="Timeline">
