@@ -1,6 +1,8 @@
 import { Coverage } from "./Coverage.tsx";
 import { ancestryFrom } from "./reachability.ts";
 import { Impact } from "./Impact.tsx";
+import { Timeline } from "./Timeline.tsx";
+import { Duplicates } from "./Duplicates.tsx";
 import { parentLinks, type ParentLink } from "./ancestry.ts";
 import { Ancestry } from "./Ancestry.tsx";
 import { useMemo, useState } from "react";
@@ -68,6 +70,7 @@ export function People({ project }: { project: Project }) {
           ))}
         </div>
         <Chronology reports={reports} open={navigate} />
+        <Duplicates people={people} />
       </div>
       {active ? (
         <section key={active.id} className="profile" aria-label="Person details">
@@ -111,21 +114,7 @@ export function People({ project }: { project: Project }) {
             people={byId}
             parents={links.get(active.id) ?? []}
           />
-          <h3>Timeline</h3>
-          {active.timeline.length === 0 && <p>No recorded events.</p>}
-          <ol aria-label="Timeline">
-            {active.timeline.map((fact) => (
-              <li key={fact.position}>
-                <span>{fact.dates.join(" / ") || "Date unknown"}</span>
-                <div>
-                  <strong>{fact.title}</strong>
-                  {fact.detail && <div>{fact.detail}</div>}
-                  {fact.place && <div>{fact.place}</div>}
-                  {fact.notes.length > 0 && <p className="person-note">{fact.notes.join("\n")}</p>}
-                </div>
-              </li>
-            ))}
-          </ol>
+          <Timeline person={active} />
         </section>
       ) : (
         <p>No matching people. Try another name or spelling.</p>

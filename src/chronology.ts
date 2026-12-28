@@ -22,7 +22,7 @@ function precise(input: string): Interval | undefined {
   return { first, last: d ? first : midnight(year, m ? month + 1 : 12, 0) };
 }
 
-function interval(input: string): Interval | undefined {
+export function interval(input: string): Interval | undefined {
   const raw = calendarText(input);
   const range = /^BET (.+) AND (.+)$/.exec(raw) ?? /^FROM (.+) TO (.+)$/.exec(raw);
   if (range) {
