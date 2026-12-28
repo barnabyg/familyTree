@@ -1,6 +1,6 @@
 import type { ParentLink } from "./ancestry.ts";
 import type { Report } from "./chronology.ts";
-import type { Person } from "./directory.ts";
+import { names, type Person } from "./directory.ts";
 import { eventLabel, type evidenceIndex, type Reference } from "./evidence.ts";
 import type { AncestryView } from "./reachability.ts";
 
@@ -23,6 +23,36 @@ function support(groups: Reference[]): Status {
   return usable.every((g) => g.tree) ? "Tree only" : "Cited";
 }
 
+export function claimRows(
+  report: Report,
+  links: Map<string, ParentLink[]>,
+  index: ReturnType<typeof evidenceIndex>,
+) {
+  const { person } = report;
+  const row: Generation = { births: [], parents: [] };
+
+  const births = person.timeline.filter((event) => event.tag === "BIRT");
+  const groups = index.references(births.flatMap((event) => index.eventOrigins(event, true)));
+  row.births.push({
+    person,
+    groups,
+    label: births.map(eventLabel).join(" / ") || "No recorded birth",
+    status: births.length ? support(groups) : "Unknown",
+    conflict: report.birthConflict,
+  });
+  for (const link of links.get(person.id) ?? []) {
+    const parent = index.resolve(link.parentId, "INDI");
+    const references = index.references(index.parentOrigins(person, link));
+    row.parents.push({
+      person,
+      link,
+      groups: references,
+      status: parent ? support(references) : "Unknown",
+      label: `→ ${parent ? names(parent)[0] : "Missing parent"} ${link.parentId} · ${link.relationship} · ${link.family.id} · ${link.parentRef.tag}`,
+    });
+  }
+  return row;
+}
 export function coverage(
   view: AncestryView,
   reports: Report[],
@@ -34,29 +64,10 @@ export function coverage(
   for (const [id, { generation }] of view.reached) {
     const report = people.get(id);
     if (!report) continue;
-    const { person } = report;
     generations[generation] ??= { births: [], parents: [] };
-    const row = generations[generation];
-    const births = person.timeline.filter((event) => event.tag === "BIRT");
-    const groups = index.references(births.flatMap((event) => index.eventOrigins(event, true)));
-    row.births.push({
-      person,
-      groups,
-      label: births.map(eventLabel).join(" / ") || "No recorded birth",
-      status: births.length ? support(groups) : "Unknown",
-      conflict: report.birthConflict,
-    });
-    for (const link of links.get(id) ?? []) {
-      const parent = people.get(link.parentId)?.person;
-      const references = index.references(index.parentOrigins(person, link));
-      row.parents.push({
-        person,
-        link,
-        groups: references,
-        status: parent ? support(references) : "Unknown",
-        label: `→ ${parent?.aliases[0] ?? "Missing parent"} ${link.parentId} · ${link.relationship} · ${link.family.id} · ${link.parentRef.tag}`,
-      });
-    }
+    const claims = claimRows(report, links, index);
+    generations[generation].births.push(...claims.births);
+    generations[generation].parents.push(...claims.parents);
   }
   return generations;
 }

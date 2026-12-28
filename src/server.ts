@@ -1,6 +1,7 @@
 import { mkdirSync, readFileSync } from "node:fs";
 import { homedir } from "node:os";
 import { join } from "node:path";
+import { journal } from "./journal.ts";
 import { createServer } from "node:http";
 import { DatabaseSync } from "node:sqlite";
 import { ImportError, parse, type Library } from "./gedcom.ts";
@@ -10,6 +11,8 @@ const folder = process.env.TREE_HOME || join(homedir(), ".hearth");
 mkdirSync(folder, { recursive: true, mode: 0o700 });
 const db = new DatabaseSync(join(folder, "library.sqlite"));
 db.exec(`CREATE TABLE IF NOT EXISTS projects(id INTEGER PRIMARY KEY,name TEXT NOT NULL,original BLOB NOT NULL);
+CREATE TABLE IF NOT EXISTS journal(id INTEGER PRIMARY KEY,project INTEGER NOT NULL REFERENCES projects(id),question TEXT NOT NULL,entry TEXT NOT NULL);
+CREATE INDEX IF NOT EXISTS journal_by_question ON journal(project,question);
 CREATE TABLE IF NOT EXISTS selection(singleton INTEGER PRIMARY KEY CHECK(singleton=1),project INTEGER REFERENCES projects(id))`);
 const selected = () =>
   db.prepare("SELECT projects.* FROM projects JOIN selection ON project=id").get() as
@@ -86,13 +89,19 @@ const server = createServer(async (req, res) => {
       return;
     }
     let duplicate: number | undefined;
-    if (req.method === "POST" && url.pathname === "/import") {
+    if (req.method === "POST" && (url.pathname === "/import" || url.pathname === "/journal")) {
       const parts: Buffer[] = [];
       let size = 0;
       for await (const chunk of req) {
         size += chunk.length;
         if (size > 32 * 1024 * 1024) throw new ImportError("File exceeds 32 MiB.");
         parts.push(chunk);
+      }
+      if (url.pathname === "/journal") {
+        res.end(
+          JSON.stringify(journal(db, Number(url.searchParams.get("id")), Buffer.concat(parts))),
+        );
+        return;
       }
       duplicate = add(url.searchParams.get("name") || "Untitled", Buffer.concat(parts));
     } else if (req.method === "POST" && url.pathname === "/select")

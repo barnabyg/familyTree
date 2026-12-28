@@ -54,6 +54,24 @@ test("measure only disconnected ancestors and reconsider alternate paths from a 
   await expect(tree.getByRole("navigation")).toContainText("Alice");
 });
 
+test("a shared ancestor follows the chosen branch and retains known zero impact", async ({
+  page,
+  archive,
+}) => {
+  await archive.restart();
+  await upload(page, branches);
+  await page.getByRole("button", { name: "Research queue" }).click();
+  const dialog = page.getByRole("dialog");
+  await dialog.getByLabel("Branch").selectOption({ label: "Via Bob @B@" });
+  const rows = dialog.getByRole("listitem");
+  await expect(rows.nth(1)).toContainText("Impact · 0");
+  await expect(rows.nth(2)).toContainText("Impact unknown");
+  await dialog.getByRole("button", { name: /When and where was Shared/ }).click();
+  await expect(dialog).toContainText("Child @C@ → Bob @B@ → Shared @G@");
+  await dialog.getByRole("button", { name: /View timeline/ }).click();
+  await expect(page.getByRole("navigation", { name: "Ancestry path" })).toContainText("Bob");
+});
+
 test("distinguish cycles and broken references from a known zero", async ({ page, archive }) => {
   await archive.restart();
   await upload(page, branches.replace("0 TRLR", "0 @F3@ FAM\n1 CHIL @G@\n1 WIFE @C@\n0 TRLR"));

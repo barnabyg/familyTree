@@ -95,3 +95,50 @@ test("a possible duplicate outside the ancestry stays out of impact and coverage
   await expect(generations.last()).toContainText("Tree only");
   await expect(generations.last()).not.toContainText("@I6@");
 });
+
+test("research an impactful parent link offline and keep the search on that claim", async ({
+  page,
+  archive,
+}) => {
+  await archive.restart(true);
+  async function open() {
+    await page.getByRole("button", { name: /Clara Vale.*1865/ }).click();
+    await page.getByRole("button", { name: "Research queue" }).click();
+    await page.getByRole("combobox", { name: "Order" }).selectOption("Impact first");
+    await page
+      .getByRole("dialog")
+      .getByRole("listitem")
+      .first()
+      .getByRole("button", { name: /Was Arthur Vale a parent/ })
+      .click();
+  }
+  await open();
+  const queue = page.getByRole("dialog");
+  await expect(queue).toContainText("Impact · 3");
+  const plan = queue.getByRole("region", { name: "Search plan" });
+  await plan.getByLabel("Research area").selectOption({ label: "England and Wales" });
+  await expect(plan.getByRole("link", { name: /FreeBMD/ })).toBeVisible();
+  const dates = plan.getByLabel("Date windows", { exact: true });
+  await expect(dates).toHaveValue("1864–1866");
+  await dates.fill("1863–1867");
+  const scope = [
+    await plan.getByLabel("Names", { exact: true }).inputValue(),
+    await dates.inputValue(),
+  ].join(" · ");
+  const journal = queue.getByRole("region", { name: "Research journal" });
+  await journal.getByText("Log a search").click();
+  await journal.getByLabel("Collection").fill("Local birth index");
+  await journal.getByLabel("Search scope").fill(scope);
+  await journal.getByLabel("Outcome").selectOption("No matches");
+  await journal.getByRole("button", { name: "Save search" }).click();
+  await expect(journal).toContainText("Clara Vale · 1863–1867");
+  await expect(dates).toHaveValue("1863–1867");
+  await archive.restart();
+  await open();
+  await expect(journal).toContainText("Local birth index · No matches");
+  await expect(journal).toContainText("Clara Vale · 1863–1867");
+  await expect(dates).toHaveValue("1864–1866");
+  await queue.getByText("Back to questions").click();
+  await queue.getByRole("button", { name: /Was Clara Vale a parent/ }).click();
+  await expect(journal).toContainText("No searches or evidence");
+});

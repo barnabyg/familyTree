@@ -20,7 +20,7 @@ export function recordedName(name: Entry) {
     [...values(name, "GIVN"), ...values(name, "SURN")].join(" ")
   );
 }
-function names(person: Entry) {
+export function names(person: Entry) {
   const variants = person.children
     .filter((child) => child.tag === "NAME")
     .flatMap((name) => {
