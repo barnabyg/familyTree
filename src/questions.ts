@@ -51,6 +51,11 @@ export function questions(project: Project, reports: Report[], links: Graph) {
           ? [kind, person.id, link.family.id, link.parentRef.tag, link.parentId]
           : [kind, person.id],
       );
+      for (const date of report.unknown) {
+        if (date.kind !== kind) continue;
+        issues.push("Unknown date");
+        facts.push(`Excluded from date comparisons · ${date.label}`);
+      }
       for (const finding of report.findings) {
         if (finding.subject !== (link ?? kind)) continue;
         issues.push(finding.prompt ? "Unusual age" : "Contradiction");

@@ -47,6 +47,8 @@ test("group overlapping problems once per claim even on a cycle", async ({ page,
 2 DATE 1900
 1 BIRT
 2 DATE 1901
+1 DEAT
+2 DATE before the flood
 0 @B@ INDI
 1 NAME Ben
 1 BIRT
@@ -62,7 +64,11 @@ test("group overlapping problems once per claim even on a cycle", async ({ page,
   for (let i = 0; i < 2; i++) {
     await page.getByRole("button", { name: "Research queue" }).click();
     const dialog = page.getByRole("dialog");
-    await expect(dialog.getByRole("listitem")).toHaveCount(4);
+    await expect(dialog.getByRole("listitem")).toHaveCount(5);
+    await dialog.getByRole("button", { name: /When did Anna die/ }).click();
+    await expect(dialog).toContainText("Unknown date");
+    await expect(dialog).toContainText("before the flood");
+    await dialog.getByText("Back to questions").click();
     await dialog.getByRole("button", { name: /Was Ben a parent/ }).click();
     for (const value of [
       "Missing evidence",

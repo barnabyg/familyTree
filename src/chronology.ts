@@ -96,7 +96,7 @@ export type Report = {
   person: Person;
   birthConflict: boolean;
   findings: Finding[];
-  unknown: string[];
+  unknown: { kind: "birth" | "death"; label: string }[];
 };
 
 export function audit(people: Person[], links: Map<string, ParentLink[]>) {
@@ -175,7 +175,10 @@ export function audit(people: Person[], links: Map<string, ParentLink[]>) {
       person,
       birthConflict,
       findings: [...findings.values()],
-      unknown: [...born, ...died].filter((c) => !c.bounds).map((c) => c.label),
+      unknown: [
+        ...born.filter((c) => !c.bounds).map((c) => ({ kind: "birth" as const, label: c.label })),
+        ...died.filter((c) => !c.bounds).map((c) => ({ kind: "death" as const, label: c.label })),
+      ],
     };
   });
 }

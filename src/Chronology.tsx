@@ -46,7 +46,7 @@ export function DateFindings({ report }: { report: Report }) {
       {unknown.length > 0 && (
         <div className="finding">
           <strong>Unknown dates · excluded from comparisons</strong>
-          <p>{unknown.join("\n")}</p>
+          <p>{unknown.map((c) => c.label).join("\n")}</p>
         </div>
       )}
     </section>
