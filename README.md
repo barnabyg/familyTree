@@ -1,5 +1,7 @@
 # Hearth
 
+On Windows, install Node.js 24.13 or later in the 24 series and double-click **run.bat** (or run `.\run.bat` from the repository root). The first launch installs dependencies over the internet. Hearth opens in your default browser. Keep the window open while using the app and press Ctrl+C there to stop it.
+
 Local family archive for UTF-8 lineage-linked GEDCOM 5.5.1 (up to 32 MiB per file). With Node.js 24.13 or later in the 24 series and PowerShell 7, run from the repository root:
 
 ```powershell
