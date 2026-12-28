@@ -1,0 +1,133 @@
+.people {
+  display: grid;
+  grid-template-columns: minmax(260px, 32%) minmax(0, 1fr);
+  align-items: start;
+  gap: 24px;
+  margin: 24px 0;
+}
+.directory,
+.profile {
+  background: white;
+  border: 1px solid #dae0d5;
+  border-radius: 14px;
+  padding: 22px;
+  min-width: 0;
+}
+.directory label {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  font-weight: 600;
+}
+.directory small,
+.profile small {
+  color: #53695f;
+}
+.directory input {
+  margin: 12px 0;
+  width: 100%;
+  background: #fbfcf9;
+}
+.results {
+  max-height: 58vh;
+  overflow: auto;
+}
+.results button {
+  display: block;
+  text-align: left;
+  width: 100%;
+  border-color: transparent;
+  margin: 4px 0;
+  padding: 12px;
+}
+.results button:hover {
+  background: #f4f6f0;
+}
+.results button[aria-pressed="true"] {
+  background: #e1eee7;
+  border-color: #a4c5b6;
+}
+.results button:focus-visible {
+  outline-offset: -3px;
+}
+.results span {
+  display: block;
+  color: #476658;
+  font-size: 14px;
+}
+.results strong {
+  display: block;
+  margin-bottom: 3px;
+}
+.profile {
+  padding: clamp(20px, 3vw, 36px);
+}
+.profile h2 {
+  font-size: 34px;
+  margin: 4px 0 12px;
+}
+.profile h3 {
+  border-top: 1px solid #dae0d5;
+  padding-top: 20px;
+  font-size: 24px;
+}
+.profile p {
+  color: #53695f;
+  margin: 6px 0;
+}
+.profile .person-note {
+  white-space: pre-wrap;
+  border-left: 2px solid #dfc597;
+  padding-left: 12px;
+  margin: 10px 0;
+}
+.profile ol {
+  list-style: none;
+  padding: 0;
+  margin: 0;
+}
+.profile li {
+  display: grid;
+  grid-template-columns: 32% 1fr;
+  gap: 12px;
+  padding-left: 20px;
+  position: relative;
+  border-left: 2px solid #dbe6db;
+}
+.profile li::before {
+  content: "";
+  position: absolute;
+  left: -6px;
+  top: 7px;
+  border-radius: 50%;
+  background: #327259;
+  width: 10px;
+  height: 10px;
+}
+.profile li:not(:last-child) {
+  padding-bottom: 24px;
+}
+.profile li:last-child {
+  border-color: transparent;
+}
+.profile li > span {
+  color: #53695f;
+  font-variant-numeric: tabular-nums;
+}
+.profile li > div {
+  white-space: pre-wrap;
+  min-width: 0;
+}
+@media (max-width: 760px) {
+  .people {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 16px;
+  }
+  .results {
+    max-height: 230px;
+  }
+  .profile li {
+    grid-template-columns: 1fr;
+    gap: 2px;
+  }
+}
