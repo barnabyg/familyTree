@@ -66,14 +66,19 @@ function Browser({
   const name = (id: string) => [people.get(id)?.aliases[0], id].join(" ");
   const parents = links.get(view.start) ?? [];
   const root = parents.find((p) => p.parentId === branch);
-  const subset = root ? ancestryFrom(links, root.parentId).reached : undefined;
+  const via = useMemo(() => (root ? ancestryFrom(links, root.parentId) : undefined), [links, root]);
+  function route(id: string) {
+    if (root && via?.reached.has(id) && !view.cyclic) return [root, ...via.pathTo(id)];
+    return view.pathTo(id);
+  }
   const filtered = ranked.filter(({ q, inside }) => {
     if (state !== "All states" && state !== q.state) return false;
     if (issue !== "All issues" && !q.issues.includes(issue)) return false;
-    if (subset)
-      return q.person.id === view.start
-        ? q.link?.parentId === branch
-        : subjects(q).some((p) => subset.has(p.id));
+    if (via)
+      return (
+        (q.person.id === view.start && q.link?.parentId === branch) ||
+        subjects(q).some((p) => via.reached.has(p.id))
+      );
     return branch === "Whole project" || inside === (branch === "Selected ancestry");
   });
   const current = ranked.find((r) => r.q.id === selected);
@@ -110,16 +115,14 @@ function Browser({
             <div key={person.id}>
               <p>
                 {view.reached.has(person.id)
-                  ? [view.start, ...view.pathTo(person.id).map((p) => p.parentId)]
-                      .map(name)
-                      .join(" → ")
+                  ? [view.start, ...route(person.id).map((p) => p.parentId)].map(name).join(" → ")
                   : `Outside selected ancestry · ${name(person.id)}`}
               </p>
               <button
                 type="button"
                 onClick={() => {
                   close();
-                  navigate(person.id, view.pathTo(person.id));
+                  navigate(person.id, route(person.id));
                 }}
               >
                 View timeline · {name(person.id)}
