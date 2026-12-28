@@ -55,6 +55,14 @@ Use the fresh demo command above. Select Clara Vale born in 1865 and open **Rese
 
 A pair belongs to the selected ancestry if either record is reachable. Select **Whole project** to include unrelated claims too. Opening the queue recalculates findings from the unchanged import. Questions begin open. Review decisions are planned separately.
 
+## Plan a search and keep a journal
+
+Use the same demo command and open the question about Arthur being a parent of Clara. Her 1865 birth has no recorded place. Choose **England and Wales** as a research hypothesis. Look for the FreeBMD birth index and FreeCEN household suggestions. Try widening **Date windows** to 1863–1867. Tick only the fields you want and choose **Copy selected terms**. Opening an archive is optional and sends no search terms or referrer. Anything you paste into a website is shared with that site.
+
+Under **Research journal**, choose **Log a search**. Enter a collection and the terms checked, select **No matches** and save. Under **Add evidence**, record a source reference and explain why it supports or contradicts the claim. For conflicting dates, say which date you mean. The journal keeps both sides. Close and reopen the question. The search plan resets, but saved searches and evidence remain attached to this claim. To test a restart, stop with Ctrl+C and run `npm.cmd run demo` again in the same terminal so the library stays the same.
+
+The journal is stored locally in the same unencrypted SQLite library. Downloading the original GEDCOM does not include journal entries.
+
 ## Verification
 
 Install dependencies and Chromium with `npm.cmd ci && npx.cmd playwright install chromium --only-shell`. Run `npm.cmd run verify` for Biome formatting and lint, strict TypeScript and static bug checks, isolated Playwright browser tests, npm audit and dependency checks, secretlint and the production build. This private application has no published package. Use `npm.cmd run check` and `npm.cmd test` for focused development.

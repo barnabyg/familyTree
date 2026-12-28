@@ -1,3 +1,4 @@
+import { SearchPlan } from "./SearchPlan.tsx";
 import { useMemo, useState, useRef } from "react";
 import type { ParentLink } from "./ancestry.ts";
 import type { Report } from "./chronology.ts";
@@ -130,7 +131,6 @@ function Browser({
               </button>
             </div>
           ))}
-          <Journal key={q.id} project={project.id} question={q.id} />
           <h3>{impact(current.lost)}</h3>
           {current.lost ? (
             <p>
@@ -143,6 +143,8 @@ function Browser({
               selected ancestry.
             </p>
           )}
+          <SearchPlan question={q} />
+          <Journal key={q.id} project={project.id} question={q.id} />
         </article>
       ) : (
         <>
