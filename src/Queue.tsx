@@ -5,6 +5,7 @@ import type { Person } from "./directory.ts";
 import type { Project } from "./gedcom.ts";
 import { questions, rank, subjects } from "./questions.ts";
 import { ancestryFrom, type AncestryView } from "./reachability.ts";
+import { Journal } from "./Journal.tsx";
 import "./queue.css";
 
 type Props = {
@@ -126,6 +127,7 @@ function Browser({
               </button>
             </div>
           ))}
+          <Journal key={q.id} project={project.id} question={q.id} />
           <h3>{impact(current.lost)}</h3>
           {current.lost ? (
             <p>

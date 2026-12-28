@@ -1,0 +1,51 @@
+.journal {
+  border-top: 1px solid #dae0d5;
+  margin-top: 24px;
+}
+.journal details,
+.journal article {
+  background: #f4f8f5;
+  border-radius: 10px;
+  padding: 12px 16px;
+  margin: 10px 0;
+}
+.journal summary {
+  cursor: pointer;
+  font-weight: 600;
+}
+.journal fieldset {
+  display: grid;
+  gap: 12px;
+  padding: 16px 0 0;
+  border: 0;
+  min-width: 0;
+  margin: 0;
+}
+.journal label {
+  font-weight: 600;
+  font-size: 14px;
+}
+.journal :is(input, textarea, select) {
+  display: block;
+  margin-top: 4px;
+  font: 400 16px / 1.5 system-ui;
+  width: 100%;
+  padding: 8px 10px;
+  border: 1px solid #b5c7bc;
+  border-radius: 6px;
+  color: inherit;
+}
+.journal input[type="hidden"] {
+  display: none;
+}
+.journal textarea {
+  resize: vertical;
+}
+.journal button {
+  justify-self: start;
+  background: #246450;
+  color: white;
+}
+.journal article p {
+  margin: 6px 0 0;
+}
