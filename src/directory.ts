@@ -14,15 +14,18 @@ export function values(entry: Entry, tag: string) {
     .map(text)
     .filter(Boolean);
 }
+export function recordedName(name: Entry) {
+  return (
+    text(name).replaceAll("/", "").trim() ||
+    [...values(name, "GIVN"), ...values(name, "SURN")].join(" ")
+  );
+}
 function names(person: Entry) {
   const variants = person.children
     .filter((child) => child.tag === "NAME")
     .flatMap((name) => {
-      const main =
-        text(name).replaceAll("/", "").trim() ||
-        [...values(name, "GIVN"), ...values(name, "SURN")].join(" ");
       return [
-        main,
+        recordedName(name),
         ...values(name, "NICK"),
         ...values(name, "FONE"),
         ...values(name, "ROMN"),
@@ -107,6 +110,7 @@ export function directory(records: Entry[]) {
     const id = person.id ?? `Person ${index + 1}`;
     const aliases = labels.get(person) ?? [];
     const relatives = new Set<string>();
+    const relativeIds = new Set<string>();
     const facts = [...person.children];
     const spouseFamilies = values(person, "FAMS");
     const childFamilies = values(person, "FAMC");
@@ -133,6 +137,7 @@ export function directory(records: Entry[]) {
           : child
             ? "Sibling"
             : "Child";
+        relativeIds.add(member);
         relatives.add(`${relation} · ${labels.get(record)?.[0]}`);
       }
     }
@@ -171,6 +176,7 @@ export function directory(records: Entry[]) {
       record: person,
       aliases,
       query: normalise(aliases.join(" ")),
+      relativeIds,
       relatives: [...relatives],
       lifeDates,
       notes: notes(person),

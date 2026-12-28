@@ -1,6 +1,11 @@
+import { Coverage } from "./Coverage.tsx";
+import { ancestryFrom } from "./reachability.ts";
+import { Impact } from "./Impact.tsx";
+import { Timeline } from "./Timeline.tsx";
+import { Duplicates } from "./Duplicates.tsx";
 import { parentLinks, type ParentLink } from "./ancestry.ts";
 import { Ancestry } from "./Ancestry.tsx";
-import { useMemo, useState } from "react";
+import { useMemo, useState, useRef } from "react";
 import type { Project } from "./gedcom.ts";
 import { directory, normalise } from "./directory.ts";
 import "./people.css";
@@ -9,6 +14,7 @@ import { Chronology, DateFindings } from "./Chronology.tsx";
 import { Evidence } from "./Evidence.tsx";
 
 export function People({ project }: { project: Project }) {
+  const timeline = useRef<HTMLHeadingElement>(null);
   const people = useMemo(() => directory(project.records), [project]);
   const [query, setQuery] = useState("");
   const [selected, setSelected] = useState(people[0]?.id);
@@ -24,6 +30,8 @@ export function People({ project }: { project: Project }) {
   const terms = normalise(query).split(/\s+/);
   const matches = people.filter((person) => terms.every((word) => person.query.includes(word)));
   const active = matches.find((person) => person.id === selected) ?? matches[0];
+  const start = path[0]?.child.id ?? active?.id;
+  const view = useMemo(() => (start ? ancestryFrom(links, start) : undefined), [links, start]);
   const report = reports.find((r) => r.person === active);
   if (!people.length) return <p>No individuals in this project.</p>;
   return (
@@ -63,6 +71,7 @@ export function People({ project }: { project: Project }) {
           ))}
         </div>
         <Chronology reports={reports} open={navigate} />
+        <Duplicates people={people} />
       </div>
       {active ? (
         <section key={active.id} className="profile" aria-label="Person details">
@@ -81,27 +90,35 @@ export function People({ project }: { project: Project }) {
             parents={links.get(active.id) ?? []}
             navigate={navigate}
           />
+          {view && (
+            <Impact
+              key={`impact-${view.start}`}
+              view={view}
+              people={byId}
+              active={active}
+              parents={links.get(active.id) ?? []}
+            />
+          )}
+          {view && (
+            <Coverage
+              key={`coverage-${view.start}`}
+              view={view}
+              records={project.records}
+              links={links}
+              reports={reports}
+              navigate={(id, route) => {
+                navigate(id, route);
+                requestAnimationFrame(() => timeline.current?.focus());
+              }}
+            />
+          )}
           <Evidence
             records={project.records}
             person={active}
             people={byId}
             parents={links.get(active.id) ?? []}
           />
-          <h3>Timeline</h3>
-          {active.timeline.length === 0 && <p>No recorded events.</p>}
-          <ol aria-label="Timeline">
-            {active.timeline.map((fact) => (
-              <li key={fact.position}>
-                <span>{fact.dates.join(" / ") || "Date unknown"}</span>
-                <div>
-                  <strong>{fact.title}</strong>
-                  {fact.detail && <div>{fact.detail}</div>}
-                  {fact.place && <div>{fact.place}</div>}
-                  {fact.notes.length > 0 && <p className="person-note">{fact.notes.join("\n")}</p>}
-                </div>
-              </li>
-            ))}
-          </ol>
+          <Timeline person={active} heading={timeline} />
         </section>
       ) : (
         <p>No matching people. Try another name or spelling.</p>

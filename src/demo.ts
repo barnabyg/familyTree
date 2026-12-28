@@ -34,6 +34,28 @@ export const demo = `${header}
 1 BIRT
 2 DATE 1865
 1 FAMC @F1@
+0 @I4@ INDI
+1 NAME Edith /Stone/
+1 BIRT
+2 DATE ABT 1810
+2 PLAC Ripon
+2 SOUR @S2@
+3 PAGE Entry 17
+0 @I5@ INDI
+1 NAME Walter /Vale/
+0 @I6@ INDI
+1 NAME Edith /Stone/
+1 BIRT
+2 DATE 1811
+2 PLAC Ripon
+1 OCCU Weaver
+0 @F2@ FAM
+1 WIFE @I4@
+1 HUSB @I5@
+1 CHIL @I2@
+2 _MREL birth
+3 SOUR @S2@
+4 PAGE Entry 17
 0 @F1@ FAM
 1 WIFE @I1@
 1 HUSB @I2@

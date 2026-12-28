@@ -1,0 +1,22 @@
+.impact {
+  padding: 14px 16px;
+  margin-top: 14px;
+  background: #eef4ee;
+  border-radius: 10px;
+}
+.impact label {
+  font-weight: 600;
+  font-size: 14px;
+}
+.impact select {
+  width: 100%;
+  font-weight: 400;
+  font-size: 16px;
+}
+.impact > div {
+  margin-top: 12px;
+}
+.impact > div > div {
+  border-top: 1px solid #c5cec2;
+  padding: 6px 0;
+}
